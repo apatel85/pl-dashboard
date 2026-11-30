@@ -351,6 +351,7 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-11-30**: Users hit "Storage Unavailable — requested version (2) is less than the existing version (3)". `openDB()` requested a hardcoded `DB_VERSION`, which throws if a browser's DB was ever bumped higher. Now opens with no version (adopts the existing one) and only upgrades to existing+1 if legacy indexes need dropping (8.12.4). Never reintroduce a fixed IndexedDB version request. `playwright.config.js` now auto-detects Chromium.
 - **2026-10-10**: A licensed user still got Google `403 access_denied` at
   sign-in (video showed the popup stuck on Google's error page, so the 8.12.2
   fallback button never appeared). Root cause: sign-in requested Sheets/Drive

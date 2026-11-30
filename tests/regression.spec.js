@@ -110,3 +110,29 @@ test('add-transaction categories are ordered by the selected Type', async ({ pag
   }, 'expense');
   expect(labelsExp).toEqual(['Expense', 'Revenue']); // expense group first
 });
+
+test('app opens a DB already at a HIGHER version (no "requested version less than existing")', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    db.close();
+    await new Promise(res => { const q = indexedDB.deleteDatabase(DB_NAME); q.onsuccess = q.onerror = q.onblocked = res; });
+    // Simulate a browser left at v3 by another build, WITH legacy indexes + data.
+    await new Promise((res, rej) => {
+      const q = indexedDB.open(DB_NAME, 3);
+      q.onupgradeneeded = e => {
+        const s = e.target.result.createObjectStore('transactions', { keyPath: 'id' });
+        ['date', 'type', 'month', 'year', 'category'].forEach(k => s.createIndex(k, k));
+        [1, 2, 3].forEach(i => s.put({ id: i, date: '2025-01-0' + i, type: 'revenue', category: 'C', amount: i, month: 'Jan', year: 2025 }));
+      };
+      q.onsuccess = e => { e.target.result.close(); res(); };
+      q.onerror = e => rej(e.target.error);
+    });
+    await openDB(); // must NOT throw VersionError
+    const st = db.transaction('transactions', 'readonly').objectStore('transactions');
+    const rows = await new Promise(r2 => { const g = st.getAll(); g.onsuccess = () => r2(g.result.length); });
+    return { rows, indexes: Array.from(st.indexNames), version: db.version };
+  });
+  expect(r.rows).toBe(3);          // user data kept
+  expect(r.indexes).toEqual([]);   // legacy indexes dropped
+  expect(r.version).toBeGreaterThanOrEqual(3);
+});

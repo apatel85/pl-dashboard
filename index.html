@@ -3646,7 +3646,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.12.3';
+const APP_VERSION       = '8.12.4';
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const DISMISSED_KEY     = 'pl_dismissed_version';
@@ -3656,7 +3656,6 @@ let SNAPSHOTS_KEY       = 'pl_snapshots_v4';
 let L2_META_KEY         = 'pl_l2_meta';
 let GSHEETS_KEY         = 'pl_gsheets_v4';
 let DB_NAME             = 'PLDashboard';
-const DB_VERSION        = 2;
 const STORE_NAME        = 'transactions';
 const MAX_SNAPSHOTS     = 5;
 const AUTO_BACKUP_INTERVAL_MS = 30 * 60 * 1000;
@@ -4172,30 +4171,45 @@ function onImportSourceChange(){
 //  INDEXEDDB ENGINE
 // ═══════════════════════════════════════════════════════════════════
 
+// ponytail: no secondary indexes. Every read is dbGetAll() + JS filter (nothing
+// calls store.index()), so they only cost write time — index maintenance made a
+// 100k import ~5x slower and superlinear. Legacy v1 databases still carry them.
+const LEGACY_INDEXES = ['date','type','month','year','category'];
+
+// Open at WHATEVER version already exists. Never request a fixed version: a
+// browser whose DB was bumped higher (older build, other branch, devtools) would
+// throw "requested version (2) is less than the existing version (3)" and lock
+// the user out of the app. If legacy indexes are present, upgrade to existing+1
+// to drop them.
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = e => {
-      const d = e.target.result;
-      const s = d.objectStoreNames.contains(STORE_NAME)
-        ? e.target.transaction.objectStore(STORE_NAME)
-        : d.createObjectStore(STORE_NAME, { keyPath:'id' });
-      // ponytail: no secondary indexes. Every read is dbGetAll() + JS filter
-      // (grep confirms nothing calls store.index()), so these only cost write
-      // time — index maintenance made a 100k import ~5x slower and superlinear.
-      // Drop any left over from DB_VERSION 1.
-      ['date','type','month','year','category'].forEach(k => {
-        if (s.indexNames.contains(k)) s.deleteIndex(k);
-      });
+    const open = version => {
+      const req = version ? indexedDB.open(DB_NAME, version) : indexedDB.open(DB_NAME);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        const s = d.objectStoreNames.contains(STORE_NAME)
+          ? e.target.transaction.objectStore(STORE_NAME)
+          : d.createObjectStore(STORE_NAME, { keyPath:'id' });
+        LEGACY_INDEXES.forEach(k => { if (s.indexNames.contains(k)) s.deleteIndex(k); });
+      };
+      req.onsuccess = e => {
+        const d = e.target.result;
+        const dirty = d.objectStoreNames.contains(STORE_NAME) &&
+          LEGACY_INDEXES.some(k => d.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).indexNames.contains(k));
+        if (dirty && !version) { const v = d.version + 1; d.close(); open(v); return; }
+        db = d; resolve(db);
+      };
+      req.onblocked = () => console.warn('[openDB] upgrade blocked by another open tab; close other P&L tabs');
+      req.onerror   = onFail;
     };
-    req.onsuccess = e => { db = e.target.result; resolve(db); };
-    req.onerror   = e => {
+    const onFail = e => {
       const msg = 'IndexedDB unavailable: ' + (e.target.error && e.target.error.message ? e.target.error.message : 'unknown error') +
         '. This app requires IndexedDB — try a non-private browser window or a different browser.';
       console.error('[openDB]', e.target.error);
       document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;background:#0f1117;color:#e8eaf0"><div style="max-width:420px;text-align:center;padding:40px"><div style="font-size:40px;margin-bottom:16px">⚠️</div><h2 style="margin-bottom:12px">Storage Unavailable</h2><p style="color:#6b7394;line-height:1.6">' + msg + '</p></div></div>';
       reject(e.target.error);
     };
+    open();
   });
 }
 
