@@ -881,6 +881,19 @@ tbody tr:hover { background: var(--surface2); }
   align-items: center; justify-content: center;
 }
 #confirm-modal.open { display: flex; }
+#upgrade-modal { display:none; position:fixed; inset:0; z-index:420; background:rgba(0,0,0,.7); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+#upgrade-modal.open { display:flex; }
+.upgrade-box { width:min(460px,92vw); }
+.upgrade-list { margin:0 0 16px 18px; font-size:13px; line-height:1.8; color:var(--text); }
+.upgrade-prices { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.upgrade-prices .btn { flex:1 1 160px; justify-content:center; }
+.upgrade-key input { flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2,var(--surface)); color:var(--text); font-size:13px; }
+.plan-badge { margin:8px 16px 0; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); color:var(--muted); }
+.plan-badge.plan-pro { color:var(--teal); cursor:default; }
+.plan-badge.plan-trial { color:var(--teal); border-color:var(--teal); }
+.plan-badge.plan-free { color:var(--text); border-color:var(--teal); }
+.plan-notice { margin:0 0 14px; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface); font-size:13px; color:var(--muted); }
+.plan-notice a { color:var(--teal); font-weight:600; }
 .confirm-box {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 12px; padding: 28px 32px;
@@ -2028,11 +2041,29 @@ tbody tr:hover { background: var(--surface2); }
         font-size:13px;color:#f1948a;line-height:1.6;text-align:left;
       "></div>
 
+      <div style="margin-top:14px;font-size:12px;color:#6b7394">
+        No Google account?
+        <a href="#" onclick="showEmailLinkPanel(); return false;" style="color:#0ecfbe;text-decoration:none;font-weight:600">Email me a sign-in link →</a>
+        <div style="margin-top:4px">New here? Start free, with 14 days of Pro.</div>
+      </div>
+
       <!-- Alternative: sign in with license key (no Google account required) -->
       <div style="margin-top:22px;padding-top:18px;border-top:1px solid #2a3045;font-size:12px;color:#6b7394">
         Prefer not to use a Google account?
         <a href="#" onclick="showLicenseKeyPanel(); return false;" style="color:#0ecfbe;text-decoration:none;font-weight:600">Sign in with your license key →</a>
       </div>
+    </div>
+
+    <!-- Email sign-in link panel -->
+    <div id="auth-emaillink-panel" style="display:none">
+      <div style="font-size:15px;font-weight:600;color:#e8eaf0;margin-bottom:8px">Sign in with an email link</div>
+      <div style="font-size:13px;color:#6b7394;margin-bottom:18px;line-height:1.6">We'll email you a link. New accounts start on the Free plan with 14 days of Pro.</div>
+      <input id="auth-el-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"
+        onkeydown="if(event.key==='Enter')authSendMagicLink()"
+        style="width:100%;padding:11px 14px;border-radius:8px;border:1px solid #2a3045;background:#141826;color:#e8eaf0;font-size:14px;margin-bottom:12px;box-sizing:border-box">
+      <button id="auth-el-submit" onclick="authSendMagicLink()" style="display:inline-flex;align-items:center;justify-content:center;width:100%;padding:12px 20px;border-radius:8px;background:#0ecfbe;color:#0b0f1a;border:none;font-size:14px;font-weight:700;cursor:pointer">Email me a link</button>
+      <div id="auth-el-msg" style="display:none;margin-top:14px;padding:12px 16px;border:1px solid #2a3045;border-radius:8px;font-size:13px;line-height:1.6;text-align:left;white-space:pre-line"></div>
+      <div style="margin-top:18px;font-size:12px"><a href="#" onclick="showGoogleSignInPanel(); return false;" style="color:#0ecfbe;text-decoration:none">← Back to sign-in options</a></div>
     </div>
 
     <!-- License-key sign-in panel (alternative to Google) -->
@@ -2393,7 +2424,7 @@ tbody tr:hover { background: var(--surface2); }
   <h1>P&amp;L <span>Dashboard</span></h1>
   <div class="topbar-right">
     <div id="version-checking"><span class="spin">↻</span> Checking…</div>
-    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.14.0</span>
+    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.15.0</span>
     <div class="save-status" onclick="openStoreModal()" style="cursor:pointer" title="Where your data is saved">
       <div class="save-dot" id="save-dot"></div>
       <span id="save-label">All saved</span>
@@ -2541,6 +2572,7 @@ tbody tr:hover { background: var(--surface2); }
         <div class="biz-name" id="biz-sidebar-name">—</div>
         <div class="biz-year" id="biz-sidebar-year">—</div>
       </div>
+      <div id="plan-badge" class="plan-badge" style="display:none" onclick="showUpgrade('')" role="button" tabindex="0"></div>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">Views</div>
@@ -2605,6 +2637,7 @@ tbody tr:hover { background: var(--surface2); }
 
     <!-- ═══════════════ DASHBOARD ═══════════════ -->
     <div id="dashboard-view" class="view active">
+      <div id="plan-notice" class="plan-notice" style="display:none"></div>
       <div class="page-header">
         <div>
           <div class="page-title">Overview <small id="dash-period">No data yet — import or enter data below</small></div>
@@ -3487,6 +3520,32 @@ tbody tr:hover { background: var(--surface2); }
 </div>
 
 <!-- ═══════════════ CONFIRM MODAL ═══════════════ -->
+<div id="upgrade-modal" onclick="if(event.target===this)closeUpgrade()">
+  <div class="confirm-box upgrade-box">
+    <h3>Upgrade to Pro</h3>
+    <p id="upgrade-reason"></p>
+    <ul class="upgrade-list">
+      <li>Every year of your data, with no entry limit</li>
+      <li>Reports, year-over-year, PDF and CSV report exports</li>
+      <li>Sync across your devices through your Google Drive</li>
+    </ul>
+    <div class="upgrade-prices">
+      <button class="btn btn-outline" onclick="buyPro('monthly')"><strong id="upgrade-monthly-price"></strong> a month</button>
+      <button class="btn btn-primary" onclick="buyPro('yearly')"><strong id="upgrade-yearly-price"></strong> a year · 2 months free</button>
+    </div>
+    <div class="upgrade-key">
+      <label for="upgrade-key" style="font-size:12px;color:var(--muted)">Have a license key?</label>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="upgrade-key" type="text" autocomplete="off" spellcheck="false" placeholder="PLD-XXXX-XXXX-XXXX" onkeydown="if(event.key==='Enter')redeemProKey()">
+        <button class="btn btn-outline" onclick="redeemProKey()">Apply</button>
+      </div>
+      <div id="upgrade-key-msg" style="display:none;font-size:12px;margin-top:6px"></div>
+    </div>
+    <p style="font-size:12px;margin:14px 0 0">Your data is never deleted. CSV export is always free.</p>
+    <div class="confirm-actions" style="margin-top:14px"><button class="btn btn-outline" onclick="closeUpgrade()">Not now</button></div>
+  </div>
+</div>
+
 <div id="confirm-modal">
   <div class="confirm-box">
     <h3 id="confirm-title">Are you sure?</h3>
@@ -3725,7 +3784,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.14.0';
+const APP_VERSION       = '8.15.0';
 try{ const _vb=document.getElementById('version-badge'); if(_vb) _vb.textContent='v'+APP_VERSION; }catch(e){}
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -4123,6 +4182,7 @@ function openStoreModal(){
 }
 function closeStoreModal(){ const mod=document.getElementById('store-modal'); if(mod) mod.classList.remove('open'); }
 async function chooseStore(kind){
+  if((kind==='google'||kind==='file') && !requirePro('Sync across devices and saving to a file you choose')) return;
   try{
     if(kind==='google'){
       await requestDriveToken(true);
@@ -4206,6 +4266,210 @@ async function initDataStore(){
   else if(!m){ setTimeout(()=>{ if(!storeMode()) openStoreModal(); }, 1500); }
   if(_dataDirty) markDataDirty();
   startStoreTimers();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PLANS 8.15.0 — Free, Pro trial (14 days) and Pro
+//  Free: 1 business, the latest year of data, up to 500 entries,
+//  dashboard + monthly P&L + import check, browser save + download copy.
+//  Pro: everything. Older data is never deleted; Free only hides it.
+//  Limits are checked here in the app; plan and trial come from Supabase
+//  (pl_account). Checkout links go in PLAN_CFG once the store exists.
+// ═══════════════════════════════════════════════════════════════════
+const PLAN_CFG = {
+  freeMaxEntries: 500,
+  trialDays: 14,
+  priceMonthly: '$9.99',
+  priceYearly: '$99.99',
+  checkoutMonthly: '',   // Lemon Squeezy checkout link (monthly)
+  checkoutYearly: ''     // Lemon Squeezy checkout link (yearly)
+};
+
+function planTier() {
+  if (typeof authUser === 'undefined' || !authUser) return 'pro';
+  if (authUser.tier === 'pro') return 'pro';
+  if (!authUser.tier && authUser.plan && authUser.plan !== 'free') return 'pro';
+  if (authUser.trialEndsAt && new Date(authUser.trialEndsAt) > new Date()) return 'trial';
+  return 'free';
+}
+function isPro() { return planTier() !== 'free'; }
+function trialDaysLeft() {
+  if (!authUser || !authUser.trialEndsAt) return 0;
+  return Math.max(0, Math.ceil((new Date(authUser.trialEndsAt) - Date.now()) / 864e5));
+}
+function _planLatestYear(rows) {
+  let y = 0;
+  for (const t of rows) { const v = txnYear(t); if (v > y) y = v; }
+  return y;
+}
+function planViewFilter(rows) {
+  if (isPro() || !rows || !rows.length) return rows;
+  const y = _planLatestYear(rows);
+  return rows.filter(t => txnYear(t) === y);
+}
+async function dbGetAllView() { return planViewFilter(await dbGetAll()); }
+
+async function planHiddenInfo() {
+  if (isPro()) return null;
+  const all = await dbGetAll();
+  if (!all.length) return null;
+  const y = _planLatestYear(all);
+  const hidden = all.filter(t => txnYear(t) !== y);
+  if (!hidden.length) return null;
+  const ys = [...new Set(hidden.map(txnYear))].sort((a, b) => a - b);
+  return { count: hidden.length, from: ys[0], to: ys[ys.length - 1], year: y };
+}
+
+async function planCanAdd(n) {
+  if (isPro()) return true;
+  const total = (await dbGetAll()).length;
+  if (total + n <= PLAN_CFG.freeMaxEntries) return true;
+  showUpgrade('The Free plan holds up to ' + PLAN_CFG.freeMaxEntries.toLocaleString() +
+    ' entries. You have ' + total.toLocaleString() + ' and are adding ' + n.toLocaleString() + '.');
+  return false;
+}
+
+function requirePro(label) {
+  if (isPro()) return true;
+  showUpgrade((label || 'This') + ' is part of Pro.');
+  return false;
+}
+
+function showUpgrade(reason) {
+  const m = document.getElementById('upgrade-modal');
+  if (!m) { toast((reason || '') + ' Upgrade to Pro to unlock it.', 'info'); return; }
+  document.getElementById('upgrade-reason').textContent = reason ||
+    'Pro unlocks every year of your data, reports, year-over-year, PDF and sync across your devices.';
+  document.getElementById('upgrade-monthly-price').textContent = PLAN_CFG.priceMonthly;
+  document.getElementById('upgrade-yearly-price').textContent = PLAN_CFG.priceYearly;
+  const err = document.getElementById('upgrade-key-msg'); if (err) { err.textContent = ''; err.style.display = 'none'; }
+  m.classList.add('open');
+}
+function closeUpgrade() { const m = document.getElementById('upgrade-modal'); if (m) m.classList.remove('open'); }
+
+function buyPro(which) {
+  const url = which === 'yearly' ? PLAN_CFG.checkoutYearly : PLAN_CFG.checkoutMonthly;
+  if (url) {
+    const email = authUser && authUser.email ? encodeURIComponent(authUser.email) : '';
+    window.open(url + (email ? (url.includes('?') ? '&' : '?') + 'checkout[email]=' + email : ''), '_blank', 'noopener');
+    return;
+  }
+  toast('Online checkout opens soon. Until then, contact us for a license key.', 'info', { duration: 6000 });
+}
+
+async function redeemProKey() {
+  const inp = document.getElementById('upgrade-key');
+  const msg = document.getElementById('upgrade-key-msg');
+  const key = (inp ? inp.value : '').trim();
+  const show = (t, ok) => { if (!msg) return; msg.textContent = t; msg.style.display = 'block'; msg.style.color = ok ? 'var(--teal)' : 'var(--red)'; };
+  if (!authUser || !authUser.email) { show('Sign in first, then enter your key.'); return; }
+  if (key.length < 8) { show('Enter your license key.'); return; }
+  try {
+    const r = await supaFetch('/rest/v1/rpc/pl_redeem_key_for_email', {
+      method: 'POST', body: JSON.stringify({ p_email: authUser.email, p_key: key })
+    });
+    if (!r || !r.success) { show((r && r.error) || 'This key could not be used.'); return; }
+    authUser.tier = r.tier || 'pro';
+    saveCachedSession(authUser);
+    show('Pro is on. Thank you!', true);
+    setTimeout(() => { closeUpgrade(); planAfterChange(); }, 900);
+  } catch (e) { show('Could not check the key. Check your connection and try again.'); }
+}
+
+async function refreshPlanFromServer() {
+  if (!authUser || !authUser.email) return;
+  try {
+    const r = await supaFetch('/rest/v1/rpc/pl_account', {
+      method: 'POST', body: JSON.stringify({ p_email: authUser.email, p_create: true })
+    });
+    if (r && r.ok && r.exists) {
+      const before = planTier();
+      authUser.tier = r.tier || null;
+      authUser.trialEndsAt = r.trial_ends_at || null;
+      if (r.plan) authUser.plan = r.plan;
+      saveCachedSession(authUser);
+      if (planTier() !== before) planAfterChange(); else renderPlanBadge();
+    }
+  } catch (e) { /* offline: keep the cached plan */ }
+}
+
+function planAfterChange() {
+  renderPlanBadge();
+  try {
+    const active = document.querySelector('.view.active');
+    if (active && active.id) showView(active.id);
+    else if (typeof refreshDashboard === 'function') refreshDashboard();
+  } catch (e) {}
+}
+
+function renderPlanBadge() {
+  const el = document.getElementById('plan-badge');
+  if (!el) return;
+  const t = planTier();
+  el.className = 'plan-badge plan-' + t;
+  if (t === 'pro') { el.textContent = 'Pro'; el.title = 'Your plan: Pro'; el.style.display = (authUser ? '' : 'none'); return; }
+  if (t === 'trial') {
+    const d = trialDaysLeft();
+    el.textContent = 'Pro trial · ' + d + (d === 1 ? ' day' : ' days') + ' left';
+    el.title = 'Upgrade to keep Pro after your trial';
+  } else {
+    el.textContent = 'Free plan · Upgrade';
+    el.title = 'See what Pro adds';
+  }
+  el.style.display = '';
+}
+
+async function renderPlanNotice() {
+  const box = document.getElementById('plan-notice');
+  if (!box) return;
+  const info = await planHiddenInfo();
+  if (!info) { box.style.display = 'none'; return; }
+  const span = info.from === info.to ? String(info.from) : (info.from + ' to ' + info.to);
+  box.innerHTML = '🔒 Your ' + info.count.toLocaleString() + ' entries from ' + span +
+    ' are saved. The Free plan shows ' + info.year + '. ' +
+    '<a href="#" onclick="showUpgrade(\'Pro shows every year of your data.\');return false">Unlock them with Pro</a>';
+  box.style.display = '';
+}
+
+// ── Email sign-in link (Supabase Auth, no Google account needed) ──
+function showEmailLinkPanel(){
+  ['auth-signin-panel','auth-licensekey-panel','auth-coupon-panel'].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display='none';});
+  const p=document.getElementById('auth-emaillink-panel'); if(p) p.style.display='block';
+  const m=document.getElementById('auth-el-msg'); if(m){m.style.display='none';m.textContent='';}
+  const b=document.getElementById('auth-el-submit'); if(b) b.style.display='inline-flex';
+  setTimeout(()=>{const e=document.getElementById('auth-el-email'); if(e) e.focus();},50);
+}
+function _elMsg(t,ok){const m=document.getElementById('auth-el-msg'); if(!m) return; m.textContent=t; m.style.display='block'; m.style.borderColor=ok?'#0ecfbe':'#e74c3c'; m.style.color=ok?'#b8f0e8':'#f1948a'; m.style.background=ok?'#14251f':'#2a1515';}
+async function authSendMagicLink(){
+  const email=((document.getElementById('auth-el-email')||{}).value||'').trim().toLowerCase();
+  if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ _elMsg('Enter a valid email address.'); return; }
+  const b=document.getElementById('auth-el-submit'); if(b) b.disabled=true;
+  try{
+    const redirect=location.origin+location.pathname;
+    await supaFetch('/auth/v1/otp?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:JSON.stringify({email,create_user:true})});
+    if(b) b.style.display='none';
+    _elMsg('Check your inbox at '+email+' for a sign-in link. Open it on this device. It works for one hour.',true);
+  }catch(e){
+    _elMsg('Could not send the sign-in link. Please try again in a minute.\n\n'+(e.message||''));
+  }finally{ if(b) b.disabled=false; }
+}
+async function handleMagicLinkReturn(){
+  const h=location.hash||'';
+  if(!/access_token=|error_description=/.test(h)) return false;
+  const p=new URLSearchParams(h.slice(1));
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  const gate=document.getElementById('auth-gate'); const landing=document.getElementById('landing-page');
+  if(landing) landing.classList.remove('show');
+  if(gate){ gate.style.display='flex'; gate.style.opacity='1'; }
+  const panel=document.getElementById('auth-signin-panel'); if(panel) panel.style.display='block';
+  if(!p.get('access_token')){ showAuthError('That sign-in link did not work ('+(p.get('error_description')||'unknown error')+'). Please request a new one.'); return true; }
+  try{
+    const u=await supaFetch('/auth/v1/user',{headers:{Authorization:'Bearer '+p.get('access_token')}});
+    const email=String((u&&u.email)||'').toLowerCase();
+    if(!email){ showAuthError('That sign-in link did not include an email. Please request a new one.'); return true; }
+    await verifyLicense(email,'magic_link',(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||'');
+  }catch(e){ showAuthError('Could not finish signing in with the email link. Please request a new one.\n\n'+(e.message||'')); }
+  return true;
 }
 
 function setUserStorageKeys(email) {
@@ -4825,7 +5089,7 @@ function dbGetAll() {
 }
 
 async function dbQuery({ search='', type='', month='', year='', source='', sort='date', dir='desc', page=1, pageSize=25 }) {
-  let rows = await dbGetAll();
+  let rows = planViewFilter(await dbGetAll());
   rows = rows.filter(t => {
     if (type   && t.type   !== type)   return false;
     if (month  && t.month  !== month)  return false;
@@ -6190,6 +6454,7 @@ function acceptCategorySuggestion(cat){
 const LAST_QA_SOURCE_KEY = 'pl_last_qa_source';
 
 async function quickAddTransaction() {
+  if(!(await planCanAdd(1))) return;
   const dateVal = document.getElementById('qa-date').value;
   const amount  = parseFloat(document.getElementById('qa-amount').value);
   const cat     = document.getElementById('qa-category').value.trim() || 'Uncategorized';
@@ -6458,7 +6723,7 @@ document.addEventListener('touchstart', (e) => {
 // ═══════════════════════════════════════════════════════════════════
 
 async function buildFilterOptions() {
-  const all    = await dbGetAll();
+  const all    = await dbGetAllView();
   const months = [...new Set(all.map(t=>t.month).filter(Boolean))];
   const years  = [...new Set(all.map(t=>String(t.year)).filter(Boolean))].sort().reverse();
   const sources= [...new Set(all.map(t=>t.source).filter(Boolean))].sort();
@@ -6689,7 +6954,7 @@ let revPage=1,revPageSize=50,revSearchQuery='';let _revSearchT;
 function onRevSearchInput(){clearTimeout(_revSearchT);_revSearchT=setTimeout(()=>{revSearchQuery=(document.getElementById('rev-search').value||'').toLowerCase().trim();revPage=1;renderRevTable();},150);}
 function matchesSearch(t,q){if(!q)return true;return (t.description||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)||(t.source||'').toLowerCase().includes(q)||String(t.amount).includes(q)||(t.date||'').includes(q)||(t.month||'').toLowerCase().includes(q);}
 async function renderRevTable() {
-  const all=await dbGetAll(); let txns=all.filter(t=>t.type==='revenue');
+  const all=await dbGetAllView(); let txns=all.filter(t=>t.type==='revenue');
   if(revSearchQuery)txns=txns.filter(t=>matchesSearch(t,revSearchQuery));
   txns.sort((a,b)=>b.date.localeCompare(a.date));
   document.getElementById('rev-count').textContent=txns.length+' entries'+(revSearchQuery?` (filtered)`:'');
@@ -6715,7 +6980,7 @@ async function renderRevTable() {
 let expPage=1,expPageSize=50,expSearchQuery='';let _expSearchT;
 function onExpSearchInput(){clearTimeout(_expSearchT);_expSearchT=setTimeout(()=>{expSearchQuery=(document.getElementById('exp-search').value||'').toLowerCase().trim();expPage=1;renderExpTable();},150);}
 async function renderExpTable() {
-  const all=await dbGetAll(); let txns=all.filter(t=>t.type==='expense');
+  const all=await dbGetAllView(); let txns=all.filter(t=>t.type==='expense');
   if(expSearchQuery)txns=txns.filter(t=>matchesSearch(t,expSearchQuery));
   txns.sort((a,b)=>b.date.localeCompare(a.date));
   document.getElementById('exp-count').textContent=txns.length+' entries'+(expSearchQuery?` (filtered)`:'');
@@ -6739,7 +7004,7 @@ async function renderExpTable() {
 }
 
 async function renderMonthlyTable() {
-  const all=await dbGetAll();
+  const all=await dbGetAllView();
   const map={}; MONTHS.forEach(m=>{map[m]={revenue:0,expenses:0};});
   all.forEach(t=>{if(!map[t.month])map[t.month]={revenue:0,expenses:0};if(t.type==='revenue')map[t.month].revenue+=t.amount;else if(t.type==='expense')map[t.month].expenses+=t.amount;});
   const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue!==0||m.expenses!==0);
@@ -6868,6 +7133,15 @@ function _sectionRows(map, base){
 
 // ── View lifecycle ───────────────────────────────────────────────
 async function renderReportsView(){
+  if(!isPro()){
+    ['report-print-btn','report-pdf-btn','report-export-btn'].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display='none';});
+    const out=document.getElementById('report-output');
+    if(out) out.innerHTML='<div class="table-card" style="padding:40px;text-align:center"><div style="font-size:32px;margin-bottom:8px">🔒</div>'+
+      '<div style="font-size:16px;font-weight:600;margin-bottom:6px">Reports are part of Pro</div>'+
+      '<div style="color:var(--muted);font-size:13px;margin-bottom:16px">P&amp;L by any period, year-over-year, multi-year trends, PDF and CSV report exports.</div>'+
+      '<button class="btn btn-primary" onclick="showUpgrade(\'Reports are part of Pro.\')">See Pro</button></div>';
+    return;
+  }
   const all=await dbGetAll();
   await buildTimeframeControls();
   renderReportSuggestions(all);
@@ -7428,7 +7702,8 @@ function onMsOptionToggle(kind){
 }
 
 async function refreshDashboard() {
-  const all=await dbGetAll();
+  try{ renderPlanBadge(); renderPlanNotice(); }catch(e){}
+  const all=await dbGetAllView();
   const existingCta=document.getElementById('empty-state-cta');
   if(existingCta)existingCta.remove();
   // Show "Clear Sample Data" banner if any _sample-tagged rows exist
@@ -8277,6 +8552,7 @@ function renderImportCheck(negSamples,badDateSamples){
 
 async function finishImportFromCheck(){
   const c=_importCheck; if(!c) return;
+  if(!(await planCanAdd(c.built.filter(b=>b.parsed).length))) return;
   const el=document.getElementById('import-check');
   const negChoice=(el.querySelector('input[name="ic-neg"]:checked')||{value:'keep'}).value;
   // Sections: from the Account Type column, plus whatever the user ticked
@@ -8858,6 +9134,7 @@ function showLicenseKeyPanel() {
 }
 
 function showGoogleSignInPanel() {
+  { const ep=document.getElementById('auth-emaillink-panel'); if(ep) ep.style.display='none'; }
   const signin  = document.getElementById('auth-signin-panel');
   const lkPanel = document.getElementById('auth-licensekey-panel');
   const cpPanel = document.getElementById('auth-coupon-panel');
@@ -9020,13 +9297,28 @@ async function authSignInWithLicenseKey() {
       body: JSON.stringify({ p_email: email, p_key: key })
     });
 
-    if (!rows || rows.length === 0) {
+    let lkRows = rows;
+    if ((!lkRows || lkRows.length === 0) && /^PLD-/i.test(key)) {
+      const red = await supaFetch('/rest/v1/rpc/pl_redeem_key_for_email', {
+        method: 'POST', body: JSON.stringify({ p_email: email, p_key: key })
+      });
+      if (red && red.success) {
+        lkRows = await supaFetchWithRetry('/rest/v1/rpc/verify_license', {
+          method: 'POST', body: JSON.stringify({ p_email: email })
+        });
+      } else if (red && red.error) {
+        logAccessEvent(email, 'license_key', 'denied');
+        showLkError(red.error);
+        return;
+      }
+    }
+    if (!lkRows || lkRows.length === 0) {
       logAccessEvent(email, 'license_key', 'denied');
       showLkError('No matching license found. Check the email and license key from your receipt, or use Google sign-in instead.');
       return;
     }
 
-    const user = rows[0];
+    const user = lkRows[0];
 
     if (user.status === 'suspended') {
       logAccessEvent(email, 'license_key', 'suspended');
@@ -9079,15 +9371,24 @@ async function verifyLicense(email, googleSub, displayName) {
       body: JSON.stringify({ p_email: email })
     });
 
-    if (!rows || rows.length === 0) {
-      // Email not found
-      logAccessEvent(email, googleSub, 'denied');
-      setAuthLoading(false);
-      showAccessDenied(email, 'not_found');
-      return;
+    let user = rows && rows.length ? rows[0] : null;
+    if (!user) {
+      // No license yet: start a Free account with a 14-day Pro trial.
+      let acct = null;
+      try {
+        acct = await supaFetchWithRetry('/rest/v1/rpc/pl_account', {
+          method: 'POST', body: JSON.stringify({ p_email: email, p_create: true })
+        });
+      } catch(e) {}
+      if (!acct || !acct.ok || !acct.exists) {
+        logAccessEvent(email, googleSub, 'denied');
+        setAuthLoading(false);
+        showAccessDenied(email, 'not_found');
+        return;
+      }
+      user = { email: acct.email, name: acct.name, plan: acct.plan, status: acct.status,
+               expires_at: acct.expires_at, tier: acct.tier, trial_ends_at: acct.trial_ends_at };
     }
-
-    const user = rows[0];
 
     // Check status
     if (user.status === 'suspended') {
@@ -9112,7 +9413,9 @@ async function verifyLicense(email, googleSub, displayName) {
       email,
       name:       displayName || user.name || email,
       googleSub,
-      plan:       user.plan
+      plan:       user.plan,
+      tier:       user.tier || null,
+      trialEndsAt: user.trial_ends_at || null
     };
 
     saveCachedSession(authUser);
@@ -9187,7 +9490,7 @@ function showAuthSuccess(user) {
   document.getElementById('auth-success-panel').style.display = 'block';
   document.getElementById('auth-success-msg').innerHTML =
     `Welcome back, <strong>${escapeHtml(user.name.split(' ')[0])}</strong>! &nbsp;·&nbsp; ` +
-    `<span style="color:#0ecfbe">${escapeHtml(user.plan.charAt(0).toUpperCase()+user.plan.slice(1))} license</span>`;
+    `<span style="color:#0ecfbe">${user.plan==='free' ? 'Free plan with a 14-day Pro trial' : escapeHtml(user.plan.charAt(0).toUpperCase()+user.plan.slice(1))+' license'}</span>`;
 
   // Animate progress bar
   setTimeout(() => { document.getElementById('auth-progress-bar').style.width = '70%'; }, 100);
@@ -10035,6 +10338,7 @@ window.addEventListener('load', async () => {
       // bootApp() will be called by unlockApp() → showAuthSuccess()
       // We still init the DB silently in the background
       silentInit();
+      handleMagicLinkReturn();
     }
   } catch(e) {
     console.error('[bootloader]', e);
@@ -10201,6 +10505,7 @@ async function bootApp() {
   updateStorageInfo();
   startVersionCheckScheduler();
   initDataStore();
+  refreshPlanFromServer();
 
   // Handle URL shortcuts (?action=add|import|dashboard) and Share Target.
   // Manifest shortcuts launch the PWA with these query params.
@@ -10262,7 +10567,7 @@ function addSignOutButton() {
     <h3>Account</h3>
     <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
       Signed in as <strong style="color:var(--text)">${authUser ? authUser.email : ''}</strong>
-      &nbsp;·&nbsp; <span style="color:var(--teal)">${authUser ? authUser.plan : ''} license</span>
+      &nbsp;·&nbsp; <span style="color:var(--teal)">${authUser ? (planTier()==='pro' ? 'Pro' : planTier()==='trial' ? 'Pro trial, '+trialDaysLeft()+' days left' : 'Free plan') : ''}</span> &nbsp;<a href="#" onclick="showUpgrade('');return false" style="color:var(--teal)">Plans</a>
     </div>
     <button class="btn btn-primary" onclick="saveAndSignOut()" id="save-signout-btn" style="margin-right:8px">💾 Save &amp; Sign Out</button>
     <button class="btn btn-outline" onclick="authSignOut()">Sign Out Only</button>
