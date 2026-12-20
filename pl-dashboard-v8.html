@@ -3658,7 +3658,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.13.0';
+const APP_VERSION       = '8.13.1';
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const DISMISSED_KEY     = 'pl_dismissed_version';
@@ -6921,7 +6921,7 @@ async function refreshDashboard() {
   const txns = activeMonths==null ? catScoped : catScoped.filter(t=>activeMonths.has(t.month));
   const rev=txns.filter(t=>t.type==='revenue').reduce((s,t)=>s+t.amount,0);
   const exp=txns.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const cogs=txns.filter(t=>t.type==='expense'&&(t.category||'').toLowerCase().includes('cog')).reduce((s,t)=>s+t.amount,0);
+  const _sec=loadCategorySections(); const cogs=txns.filter(t=>t.type==='expense'&&categorySection(t.category,'expense',_sec)==='cogs').reduce((s,t)=>s+t.amount,0);
   const net=rev-exp,gross=rev-cogs,margin=rev>0?(net/rev)*100:0;
   const avgRev=monthly.length?monthly.reduce((s,m)=>s+m.revenue,0)/monthly.length:0;
   const yearLabel = msSummarize(activeYears, 'Year', years);
@@ -6994,7 +6994,7 @@ async function loadSampleData(){
       for(let i=0;i<n;i++){
         const d=new Date(y,today.getMonth()-m,5+i*7);
         // _sample:true tags rows so they can be cleared in one click later
-        sample.push({id:Date.now()+m*100+ci*10+i+Math.random(),date:d.toISOString().split('T')[0],type,category:cat,description:`Sample ${cat} entry`,amount:Math.round((base+Math.random()*base*0.3)*100)/100,month:MONTHS[d.getMonth()],year:d.getFullYear(),_sample:true});
+        sample.push({id:Date.now()+m*100+ci*10+i+Math.random(),date:localISODate(d),type,category:cat,description:`Sample ${cat} entry`,amount:Math.round((base+Math.random()*base*0.3)*100)/100,month:MONTHS[d.getMonth()],year:d.getFullYear(),_sample:true});
       }
     });
   }
