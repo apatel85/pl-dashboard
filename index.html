@@ -1880,6 +1880,61 @@ tbody tr:hover { background: var(--surface2); }
   .landing-features { padding: 48px 18px; }
   .landing-features h2 { font-size: 28px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   LAYOUT v2 — three tiers with one set of breakpoints
+   phone ≤640: bottom tab bar · tablet 641–1099: icon rail · desktop ≥1100: full sidebar
+   ═══════════════════════════════════════════════════════════════════ */
+.kpi-value, .gl-val, .gl-pct, td { font-variant-numeric: tabular-nums; }
+.glance-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin: 0 0 16px; }
+.gl-row { display: grid; grid-template-columns: minmax(0,11rem) minmax(0,1fr) minmax(0,8rem) minmax(0,4rem); gap: 12px; align-items: center; padding: 6px 0; font-size: 13px; }
+.gl-label { color: var(--text); }
+.gl-bar { height: 10px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.gl-bar span { display: block; height: 100%; border-radius: 6px; background: var(--teal); }
+.gl-cost .gl-bar span { background: var(--red); }
+.gl-sub .gl-bar span { background: var(--amber); }
+.gl-net .gl-bar span { background: var(--green, #27ae60); }
+.gl-sub, .gl-net { font-weight: 600; border-top: 1px solid var(--border); margin-top: 2px; padding-top: 8px; }
+.gl-val { text-align: right; } .gl-pct { text-align: right; color: var(--muted); }
+#dashboard-view .kpi-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+#dashboard-view .kpi-grid > .kpi-card:nth-child(6) { order: 2; }   /* Gross Profit next to Revenue */
+#dashboard-view .kpi-grid > .kpi-card:nth-child(2) { order: 5; }   /* Total Expenses later */
+#dashboard-view .kpi-grid > .kpi-card:nth-child(1) { order: 1; }
+#dashboard-view .kpi-grid > .kpi-card:nth-child(3) { order: 3; }
+#dashboard-view .kpi-grid > .kpi-card:nth-child(4) { order: 4; }
+#dashboard-view .kpi-grid > .kpi-card:nth-child(5) { order: 6; }
+.charts-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+@media (min-width: 1100px) {
+  #sidebar { width: 232px; }
+  #main-content, #main { max-width: 1320px; }
+}
+@media (min-width: 641px) and (max-width: 1099px) {
+  /* Tablet: a 76px icon rail replaces both the 200px sidebar and the hamburger overlay */
+  #sidebar { position: fixed !important; left: 0 !important; top: 0; height: 100vh; width: 76px !important; padding: 64px 6px 12px !important; overflow-y: auto; box-shadow: none !important; z-index: 120; display: block !important; }
+  #sidebar .biz-info, #sidebar .sidebar-label, #sidebar .sidebar-divider { display: none !important; }
+  #sidebar .nav-item { flex-direction: column; justify-content: center; gap: 2px; padding: 8px 2px !important; min-height: 52px; text-align: center; border-radius: 10px; }
+  #sidebar .nav-item .nav-icon { margin: 0 !important; font-size: 18px; }
+  #sidebar .nav-item .nav-text { font-size: 9.5px; line-height: 1.15; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #nav-review-badge { position: absolute; margin: 0 !important; transform: translate(14px,-14px); }
+  #sidebar .nav-item { position: relative; }
+  #hamburger-btn, .hamburger-btn, .sidebar-overlay { display: none !important; }
+  #main-content, #main { margin-left: 76px !important; padding-left: 20px !important; padding-right: 20px !important; width: auto !important; }
+  #dashboard-view .kpi-grid { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+  .charts-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .gl-row { grid-template-columns: minmax(0,9rem) minmax(0,1fr) minmax(0,7rem) minmax(0,3.5rem); }
+}
+@media (max-width: 640px) {
+  #dashboard-view .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 8px; }
+  #dashboard-view .kpi-card { padding: 12px !important; }
+  .charts-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .glance-card { padding: 12px; }
+  .gl-row { grid-template-columns: minmax(0,1fr) minmax(0,6.5rem) minmax(0,3rem); row-gap: 4px; font-size: 12.5px; }
+  .gl-bar { grid-column: 1 / -1; order: 4; height: 8px; }
+}
+@media (max-width: 380px) {
+  #dashboard-view .kpi-grid { grid-template-columns: minmax(0,1fr) !important; }
+}
 </style>
 </head>
 <body>
@@ -2439,14 +2494,14 @@ tbody tr:hover { background: var(--surface2); }
   <button class="bb-btn" id="bb-dashboard" onclick="showView('dashboard-view')" aria-label="Overview">
     <span class="bb-icon">📊</span><span class="bb-label">Overview</span>
   </button>
-  <button class="bb-btn" id="bb-revenue" onclick="showView('revenue-view')" aria-label="Revenue">
-    <span class="bb-icon">💰</span><span class="bb-label">Revenue</span>
+  <button class="bb-btn" id="bb-reports" onclick="showView('reports-view')" aria-label="Reports">
+    <span class="bb-icon">📈</span><span class="bb-label">Reports</span>
   </button>
   <button class="bb-btn bb-fab" id="bb-add" onclick="showView('add-view')" aria-label="Add transaction">
     <span class="bb-icon">＋</span>
   </button>
-  <button class="bb-btn" id="bb-expenses" onclick="showView('expenses-view')" aria-label="Expenses">
-    <span class="bb-icon">📉</span><span class="bb-label">Expenses</span>
+  <button class="bb-btn" id="bb-transactions" onclick="showView('transactions-view')" aria-label="Transactions">
+    <span class="bb-icon">📋</span><span class="bb-label">Activity</span>
   </button>
   <button class="bb-btn" id="bb-more" onclick="openMoreDrawer()" aria-label="More">
     <span class="bb-icon">☰</span><span class="bb-label">More</span>
@@ -2457,7 +2512,8 @@ tbody tr:hover { background: var(--surface2); }
 <div id="more-overlay" onclick="closeMoreDrawer()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300"></div>
 <div id="more-drawer" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);border-radius:16px 16px 0 0;z-index:301;padding:8px 0 calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto">
   <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:8px auto 16px"></div>
-  <div onclick="showView('transactions-view');closeMoreDrawer()" style="display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--text);font-size:14px"><span style="width:24px;text-align:center">📋</span> All Transactions</div>
+  <div onclick="showView('revenue-view');closeMoreDrawer()" style="display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--text);font-size:14px"><span style="width:24px;text-align:center">💰</span> Revenue</div>
+  <div onclick="showView('expenses-view');closeMoreDrawer()" style="display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--text);font-size:14px"><span style="width:24px;text-align:center">📉</span> Expenses</div>
   <div onclick="showView('monthly-view');closeMoreDrawer()" style="display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--text);font-size:14px"><span style="width:24px;text-align:center">📅</span> Monthly P&L</div>
   <div onclick="showView('reports-view');closeMoreDrawer()" style="display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--text);font-size:14px"><span style="width:24px;text-align:center">📈</span> Reports</div>
   <div onclick="showView('upload-view');closeMoreDrawer()" style="display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--text);font-size:14px"><span style="width:24px;text-align:center">⬆</span> Import CSV/Excel</div>
@@ -2482,59 +2538,58 @@ tbody tr:hover { background: var(--surface2); }
       </div>
     </div>
     <div class="sidebar-section">
-      <div class="sidebar-label">Views</div>
+      <div class="sidebar-label">Insights</div>
       <div class="nav-item active" onclick="showView('dashboard-view')" id="nav-dashboard">
-        <span class="nav-icon">📊</span> Dashboard
+        <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
       </div>
       <div class="nav-item" onclick="showView('transactions-view')" id="nav-transactions">
-        <span class="nav-icon">📋</span> All Transactions
+        <span class="nav-icon">📋</span><span class="nav-text">All Transactions</span>
       </div>
       <div class="nav-item" onclick="showView('revenue-view')" id="nav-revenue">
-        <span class="nav-icon">💰</span> Revenue
+        <span class="nav-icon">💰</span><span class="nav-text">Revenue</span>
       </div>
       <div class="nav-item" onclick="showView('expenses-view')" id="nav-expenses">
-        <span class="nav-icon">📉</span> Expenses
+        <span class="nav-icon">📉</span><span class="nav-text">Expenses</span>
       </div>
       <div class="nav-item" onclick="showView('monthly-view')" id="nav-monthly">
-        <span class="nav-icon">📅</span> Monthly P&amp;L
+        <span class="nav-icon">📅</span><span class="nav-text">Monthly P&amp;L</span>
       </div>
       <div class="nav-item" onclick="showView('reports-view')" id="nav-reports">
-        <span class="nav-icon">📈</span> Reports
+        <span class="nav-icon">📈</span><span class="nav-text">Reports</span>
       </div>
     </div>
     <hr class="sidebar-divider">
     <div class="sidebar-section">
       <div class="sidebar-label">Data</div>
       <div class="nav-item" onclick="showView('add-view')" id="nav-add">
-        <span class="nav-icon">➕</span> Add Transaction
+        <span class="nav-icon">➕</span><span class="nav-text">Add Transaction</span>
       </div>
       <div class="nav-item" onclick="showView('upload-view')" id="nav-upload">
-        <span class="nav-icon">⬆</span> Import CSV/Excel
+        <span class="nav-icon">⬆</span><span class="nav-text">Import CSV/Excel</span>
       </div>
       <div class="nav-item" onclick="showView('review-categories-view')" id="nav-review-categories">
-        <span class="nav-icon">🔍</span> Review Categories
-        <span id="nav-review-badge" style="display:none;margin-left:auto;background:var(--amber);color:#0f1117;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px"></span>
+        <span class="nav-icon">🔍</span><span class="nav-text">Review Categories</span><span id="nav-review-badge" style="display:none;margin-left:auto;background:var(--amber);color:#0f1117;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px"></span>
       </div>
       <div class="nav-item" onclick="showView('categories-view');renderCategoryManager()" id="nav-categories">
-        <span class="nav-icon">🏷</span> Categories
+        <span class="nav-icon">🏷</span><span class="nav-text">Categories</span>
       </div>
       <div class="nav-item" onclick="showView('sync-view')" id="nav-sync">
-        <span class="nav-icon">🔄</span> File Sync
+        <span class="nav-icon">🔄</span><span class="nav-text">File Sync</span>
       </div>
       <div class="nav-item" onclick="showView('backup-view')" id="nav-backup">
-        <span class="nav-icon">🛡</span> Backup &amp; Restore
+        <span class="nav-icon">🛡</span><span class="nav-text">Backup &amp; Restore</span>
       </div>
       <div class="nav-item" onclick="showView('settings-view')" id="nav-settings">
-        <span class="nav-icon">⚙️</span> Settings
+        <span class="nav-icon">⚙️</span><span class="nav-text">Settings</span>
       </div>
     </div>
     <hr class="sidebar-divider">
     <div class="sidebar-section">
       <div class="nav-item" onclick="saveAndSignOut()" id="nav-signout" style="margin-top:4px">
-        <span class="nav-icon">🚪</span> Sign Out
+        <span class="nav-icon">🚪</span><span class="nav-text">Sign Out</span>
       </div>
       <div class="nav-item btn-danger" onclick="confirmClearData()" style="margin-top:4px">
-        <span class="nav-icon">🗑</span> Clear All Data
+        <span class="nav-icon">🗑</span><span class="nav-text">Clear All Data</span>
       </div>
     </div>
   </nav>
@@ -2589,6 +2644,9 @@ tbody tr:hover { background: var(--surface2); }
         </div>
       </div>
 
+      <!-- P&L at a glance -->
+      <div class="glance-card" id="pl-glance" aria-label="Profit and loss at a glance"></div>
+
       <!-- Charts -->
       <div class="charts-grid">
         <div class="chart-card">
@@ -2600,11 +2658,11 @@ tbody tr:hover { background: var(--surface2); }
           <div class="chart-wrap"><canvas id="chart-net"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Revenue by Category <span id="chart-rev-cat-period">All time</span></div>
+          <div class="chart-title">Top Revenue Sources <span id="chart-rev-cat-period">All time</span></div>
           <div class="chart-wrap"><canvas id="chart-rev-cat"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Expense Breakdown <span id="chart-exp-cat-period">All time</span></div>
+          <div class="chart-title">Top Costs <span id="chart-exp-cat-period">All time</span></div>
           <div class="chart-wrap"><canvas id="chart-exp-cat"></canvas></div>
         </div>
       </div>
@@ -6895,7 +6953,8 @@ async function refreshDashboard() {
   // Category drill-down applies on top of the year scope and feeds the
   // monthly chart/KPIs — but NOT the category breakdown doughnuts
   // themselves, so every category stays visible/clickable there.
-  const catScoped = activeCategoryFilter ? yearScoped.filter(t=>(t.category||'Uncategorized')===activeCategoryFilter) : yearScoped;
+  const _inCat = t => { const c=t.category||'Uncategorized'; return c===activeCategoryFilter || c.startsWith(activeCategoryFilter+':'); };
+  const catScoped = activeCategoryFilter ? yearScoped.filter(_inCat) : yearScoped;
 
   const map={};MONTHS.forEach(m=>{map[m]={revenue:0,expenses:0};});
   catScoped.forEach(t=>{if(!map[t.month])map[t.month]={revenue:0,expenses:0};if(t.type==='revenue')map[t.month].revenue+=t.amount;else if(t.type==='expense')map[t.month].expenses+=t.amount;});
@@ -6933,6 +6992,15 @@ async function refreshDashboard() {
   else if(activeYears && activeYears.size===1) periodText = `Full Year ${yearLabel} · ${txns.length.toLocaleString()} transactions`;
   else periodText = `${yearLabel} · ${txns.length.toLocaleString()} transactions`;
   document.getElementById('dash-period').textContent = periodText;
+  const _pl = computePL(txns);
+  // Prior-year comparison when exactly one year is selected
+  let _prev = null, _prevYear = null;
+  if (activeYears instanceof Set && activeYears.size===1) {
+    _prevYear = [...activeYears][0]-1;
+    const pt = all.filter(t=>t.year===_prevYear && (activeMonths==null || activeMonths.has(t.month)) && (!activeCategoryFilter || _inCat(t)));
+    if (pt.length) _prev = computePL(pt);
+  }
+  const _delta = (cur, prev) => { if (prev==null || !isFinite(prev) || prev===0) return ''; const p=(cur-prev)/Math.abs(prev)*100; return `${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(1)}% vs ${_prevYear}`; };
   setKPI('kpi-rev',rev,`${txns.filter(t=>t.type==='revenue').length} entries`,'positive');
   setKPI('kpi-exp',exp,`${txns.filter(t=>t.type==='expense').length} entries`,'negative');
   setKPI('kpi-net',net,net>=0?'Profitable':'Net loss',net>=0?'amber':'negative');
@@ -6940,12 +7008,45 @@ async function refreshDashboard() {
   const me=document.getElementById('kpi-margin');me.textContent=margin.toFixed(1)+'%';me.className='kpi-value '+(margin>=0?'positive':'negative');
   document.getElementById('kpi-margin-sub').textContent=margin>=0?'Healthy margin':'Negative margin';
   document.getElementById('kpi-avg-rev').textContent=fmt(avgRev);
+  // Deltas vs prior year and margins on the KPI subtitles
+  const _sub=(id,t)=>{ const e=document.getElementById(id); if(e && t) e.textContent=t; };
+  if (_prev) {
+    const prevRevAll=_prev.totalRev+_prev.totalOtherInc, prevExpAll=_prev.totalCogs+_prev.totalOpex+_prev.totalOtherExp;
+    _sub('kpi-rev-sub', _delta(rev, prevRevAll));
+    _sub('kpi-exp-sub', _delta(exp, prevExpAll));
+    _sub('kpi-net-sub', _delta(net, _prev.netProfit));
+    _sub('kpi-gross-sub', `${fmtPctOf(gross,rev)} margin · ${_delta(gross, prevRevAll-_prev.totalCogs)}`);
+    const pm = prevRevAll>0 ? _prev.netProfit/prevRevAll*100 : null;
+    if (pm!=null) _sub('kpi-margin-sub', `${margin-pm>=0?'▲':'▼'} ${Math.abs(margin-pm).toFixed(1)} pts vs ${_prevYear}`);
+  } else {
+    _sub('kpi-gross-sub', `${fmtPctOf(gross,rev)} margin`);
+  }
+  renderPLGlance(_pl);
   updateSidebarBiz();
   // Category breakdown doughnuts use the year+month scope (not the
   // category filter) so clicking one category doesn't hide the others.
   const breakdownScope = activeMonths==null ? yearScoped : yearScoped.filter(t=>activeMonths.has(t.month));
   renderCharts(monthly, breakdownScope, years);
   fitAllKpiValues();
+}
+
+// P&L at a glance: each line as a bar sized against revenue, so the step
+// from sales to profit reads in one look on any screen size.
+function renderPLGlance(p){
+  const el=document.getElementById('pl-glance'); if(!el) return;
+  const R=p.totalRev||0;
+  const otherNet=p.totalOtherInc-p.totalOtherExp;
+  const rows=[
+    ['Revenue',R,'rev'],
+    ...(p.totalCogs?[['Cost of goods',-p.totalCogs,'cost'],['Gross profit',p.grossProfit,'sub']]:[]),
+    ['Operating expenses',-p.totalOpex,'cost'],
+    ...(otherNet?[['Other income & expense',otherNet,otherNet>=0?'rev':'cost']]:[]),
+    ['Net profit',p.netProfit,'net']
+  ];
+  el.innerHTML=`<div class="chart-title">P&amp;L at a glance <span>share of revenue</span></div>`+rows.map(([l,v,k])=>{
+    const w=R>0?Math.min(100,Math.abs(v)/R*100):0;
+    return `<div class="gl-row gl-${k}"><div class="gl-label">${escapeHtml(l)}</div><div class="gl-bar"><span style="width:${w.toFixed(1)}%"></span></div><div class="gl-val">${fmt(v)}</div><div class="gl-pct">${R>0?(v/R*100).toFixed(1)+'%':'—'}</div></div>`;
+  }).join('');
 }
 
 // ── INDUSTRY TEMPLATES ──────────────────────────────────────────
@@ -7180,7 +7281,9 @@ function renderCharts(monthly, breakdownScope, allYears) {
   ]},options:bOpts()});
   charts.net=new Chart(document.getElementById('chart-net'),{type:'line',data:{labels,datasets:[{label:'Net Profit',data:net,borderColor:'#f5a623',backgroundColor:'#f5a62320',borderWidth:2.5,fill:true,pointBackgroundColor:withSelection(labels.map(()=>'#f5a623'),activeMonths,labels),pointRadius:labels.map(m=>(activeMonths instanceof Set && activeMonths.size)?(activeMonths.has(m)?6:3):4),tension:.3}]},options:bOpts()});
 
-  const catTotals=type=>{const m={};breakdownScope.filter(t=>t.type===type).forEach(t=>{m[t.category||'Uncategorized']=(m[t.category||'Uncategorized']||0)+t.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  // Rolled up to the parent account ("Parent:Child" -> Parent), top 7 + all other,
+  // so books with dozens of sub-accounts stay readable.
+  const catTotals=type=>{const m={};breakdownScope.filter(t=>t.type===type).forEach(t=>{const c=(t.category||'Uncategorized').split(':')[0];m[c]=(m[c]||0)+t.amount;});const all=Object.entries(m).sort((a,b)=>b[1]-a[1]);if(all.length<=8)return all;const top=all.slice(0,7);top.push(['All other',all.slice(7).reduce((s,r)=>s+r[1],0)]);return top;};
   const COLS=['#0ecfbe','#f5a623','#e74c3c','#27ae60','#3498db','#9b59b6','#e67e22','#e91e63','#8bc34a','#ff9800'];
   const monthIsAllForLabel = activeMonths==null || activeMonths.size===0;
   const monthPart = monthIsAllForLabel ? '' : msSummarize(activeMonths,'Month',labels);
@@ -7194,11 +7297,12 @@ function renderCharts(monthly, breakdownScope, allYears) {
     activeCategoryFilter=(activeCategoryFilter===cat)?null:cat;
     refreshDashboard();
   };
-  const dOpts=catList=>{const tc=themeColors();return{responsive:true,maintainAspectRatio:false,cutout:'55%',onClick:catClickHandler(catList),onHover:hoverPointer,plugins:{legend:{position:'right',labels:{boxWidth:10,padding:8,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)}`}}}};};
+  const dOpts=catList=>{const tc=themeColors();return{indexAxis:'y',responsive:true,maintainAspectRatio:false,onClick:(e,els)=>{if(els.length&&catList[els[0].index]==='All other')return;catClickHandler(catList)(e,els);},onHover:hoverPointer,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{font:{size:10},color:tc.muted,callback:v=>fmtShort(v)}},y:{grid:{display:false},ticks:{font:{size:11},color:tc.muted,callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}}}}};};
+  const fmtShort=v=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e6?'$'+(a/1e6).toFixed(1)+'M':a>=1e3?'$'+Math.round(a/1e3)+'k':'$'+Math.round(a));};
   const rc=catTotals('revenue'),rcLabels=rc.map(c=>c[0]);
-  charts.revCat=new Chart(document.getElementById('chart-rev-cat'),{type:'doughnut',data:{labels:rcLabels,datasets:[{data:rc.map(c=>c[1]),backgroundColor:withSelection(COLS.slice(0,rc.length),activeCategoryFilter,rcLabels),borderWidth:0}]},options:dOpts(rcLabels)});
+  charts.revCat=new Chart(document.getElementById('chart-rev-cat'),{type:'bar',data:{labels:rcLabels,datasets:[{data:rc.map(c=>c[1]),backgroundColor:withSelection(rcLabels.map(()=>'#0ecfbecc'),activeCategoryFilter,rcLabels),borderRadius:4,barThickness:'flex',maxBarThickness:18}]},options:dOpts(rcLabels)});
   const ec=catTotals('expense'),ecLabels=ec.map(c=>c[0]);
-  charts.expCat=new Chart(document.getElementById('chart-exp-cat'),{type:'doughnut',data:{labels:ecLabels,datasets:[{data:ec.map(c=>c[1]),backgroundColor:withSelection([...COLS].reverse().slice(0,ec.length),activeCategoryFilter,ecLabels),borderWidth:0}]},options:dOpts(ecLabels)});
+  charts.expCat=new Chart(document.getElementById('chart-exp-cat'),{type:'bar',data:{labels:ecLabels,datasets:[{data:ec.map(c=>c[1]),backgroundColor:withSelection(ecLabels.map(()=>'#e74c3ccc'),activeCategoryFilter,ecLabels),borderRadius:4,barThickness:'flex',maxBarThickness:18}]},options:dOpts(ecLabels)});
 }
 
 // ═══════════════════════════════════════════════════════════════════
