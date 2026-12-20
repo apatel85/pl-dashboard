@@ -1,8 +1,24 @@
 {
-  "latest_version": "8.13.0",
+  "latest_version": "8.13.1",
   "minimum_version": "1.0.0",
   "download_url": "https://apatel85.github.io/pl-dashboard/",
   "release_notes": [
+    {
+      "version": "8.13.1",
+      "date": "2026-12-20",
+      "title": "Dashboard Gross Profit Uses P&L Sections",
+      "summary": "The Gross Profit tile on the dashboard now uses the same cost-of-goods sections as the reports, so it no longer shows the same figure as revenue for businesses whose cost categories aren't named \"COGS\".",
+      "changes": [
+        {
+          "type": "fix",
+          "text": "Dashboard Gross Profit tile now counts every category set (or recognized) as Cost of goods sold, matching the P&L report."
+        },
+        {
+          "type": "fix",
+          "text": "Sample data dates no longer shift a day in time zones ahead of UTC."
+        }
+      ]
+    },
     {
       "version": "8.13.0",
       "date": "2026-12-20",
