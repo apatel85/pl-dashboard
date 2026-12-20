@@ -1,8 +1,44 @@
 {
-  "latest_version": "8.13.1",
+  "latest_version": "8.13.2",
   "minimum_version": "1.0.0",
   "download_url": "https://apatel85.github.io/pl-dashboard/",
   "release_notes": [
+    {
+      "version": "8.13.2",
+      "date": "2026-12-20",
+      "title": "Fixes From a Live Import Test",
+      "summary": "Dashboard tiles match the P&L report, reports open on the latest year with data, and the import check groups and widens its cost-of-goods suggestions.",
+      "changes": [
+        {
+          "type": "fix",
+          "text": "Dashboard Revenue and Gross Profit no longer include Other Income, so they match the P&L report and QuickBooks."
+        },
+        {
+          "type": "fix",
+          "text": "Reports open on the latest year that has data when the current year has none."
+        },
+        {
+          "type": "fix",
+          "text": "Year-over-year total reads Net Profit (Loss) when one year made a profit and the other a loss."
+        },
+        {
+          "type": "fix",
+          "text": "Import no longer maps QuickBooks' Transaction Type column as Revenue/Expense when an Account Type column is present, and picks Accounting export automatically."
+        },
+        {
+          "type": "fix",
+          "text": "Unticking a suggested cost-of-goods account now keeps it as an operating expense."
+        },
+        {
+          "type": "improvement",
+          "text": "Import check groups suggestions by parent account with one tick box per group, and offers inventory, shipping, franchise fees and sibling accounts as possible cost of goods (unticked)."
+        },
+        {
+          "type": "fix",
+          "text": "Sign-in page shows the real version, and Google sign-in errors say what went wrong and point to the license key."
+        }
+      ]
+    },
     {
       "version": "8.13.1",
       "date": "2026-12-20",

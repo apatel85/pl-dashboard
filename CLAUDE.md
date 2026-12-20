@@ -351,6 +351,16 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-20 (8.13.2)**: Fixes from a live import test on the Cloudflare
+  copy. Dashboard Revenue/Gross Profit tiles now use `computePL()` (Other
+  Income excluded). Reports open on the latest year with data. YoY total
+  label handles mixed profit/loss. `autoGuessFields` skips QuickBooks'
+  "Transaction Type" when an Account Type column exists, and the mapping
+  modal switches the source to `accounting`. Import check: suggestions
+  grouped by parent (`<details>`, one box per group), new unticked
+  `MAYBE_COGS_RE` + same-parent siblings list, unticked COGS suggestions are
+  saved as `opex`. Version badge set from `APP_VERSION`; clearer Google
+  sign-in errors (`error_callback` types).
 - **2026-12-20 (8.13.0)**: Tested against 9 years of real QuickBooks books
   (13.6k P&L lines). Import no longer abs()es labelled negatives: new
   two-step import (`applyMapping()` builds rows into `_importCheck`,
