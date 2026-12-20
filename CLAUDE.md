@@ -351,6 +351,15 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-20 (8.14.0)**: Save and sync. New DATA STORE module (search "DATA STORE 8.14.0"):
+  one JSON save file (format pl-dashboard-data) in Google Drive (drive.file scope, folder
+  "P&L Dashboard", found by appProperties) or a device file (File System Access handle kept in
+  IndexedDB PLDashboardHandles; download/open fallback on iOS, Android, Safari, Firefox).
+  Merge by id with newest modifiedAt; tombstones keep deletes; meta (categories, sections,
+  settings) merged by metaUpdatedAt. Save 5s after a change, max 30s; remote check 60s and on
+  focus; save on hide; beforeunload prompt. Top-right Save and Close buttons; Backup page card.
+  Legacy Sheets pull no longer drops negative/zero amounts. Tested with synctest.js (two
+  devices, mock Drive): deletes, edits, concurrent edits and undo all carry over.
 - **2026-12-20 (8.13.2)**: Fixes from a live import test on the Cloudflare
   copy. Dashboard Revenue/Gross Profit tiles now use `computePL()` (Other
   Income excluded). Reports open on the latest year with data. YoY total

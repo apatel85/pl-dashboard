@@ -172,6 +172,26 @@ body {
 }
 .save-dot.saving { background: var(--amber); animation: pulse 1s infinite; }
 .save-dot.error  { background: var(--red); }
+.save-dot.warn   { background: var(--amber); }
+.store-btn { display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.store-btn:hover { border-color: var(--teal); }
+#store-save-btn.store-dirty { border-color: var(--amber); box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 25%, transparent); }
+#store-modal, #closed-overlay { display:none; position:fixed; inset:0; z-index:10050; background:rgba(8,10,16,.55); align-items:center; justify-content:center; padding:16px; }
+#store-modal.open { display:flex; }
+.store-box { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:20px; width:100%; max-width:560px; max-height:92vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+.store-box h2 { font-family: var(--serif); font-weight:400; font-size:22px; margin:0; }
+.store-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+.store-opt { border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+.store-opt.current { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.store-opt-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:15px; }
+.store-badge { font-size:11px; font-weight:700; color:var(--teal); background:var(--teal-dim); padding:2px 8px; border-radius:20px; }
+.store-desc { font-size:13px; color:var(--muted); line-height:1.5; }
+.store-opt .btn { align-self:flex-start; }
+@media (max-width: 640px) {
+  .store-btn-text { display:none; }
+  .store-btn { height:34px; width:34px; padding:0; justify-content:center; }
+  #topbar .store-btn { display:inline-flex !important; }
+}
 
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
@@ -2373,8 +2393,8 @@ tbody tr:hover { background: var(--surface2); }
   <h1>P&amp;L <span>Dashboard</span></h1>
   <div class="topbar-right">
     <div id="version-checking"><span class="spin">↻</span> Checking…</div>
-    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.13.2</span>
-    <div class="save-status">
+    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.14.0</span>
+    <div class="save-status" onclick="openStoreModal()" style="cursor:pointer" title="Where your data is saved">
       <div class="save-dot" id="save-dot"></div>
       <span id="save-label">All saved</span>
     </div>
@@ -2386,6 +2406,47 @@ tbody tr:hover { background: var(--surface2); }
     <button class="topbar-icon-btn" id="mobile-search-btn" onclick="openMobileSearch()" aria-label="Search transactions" title="Search">🔍</button>
     <button class="topbar-icon-btn" id="mobile-help-btn" onclick="openHelpDrawer()" aria-label="Help" title="Help">?</button>
     <button id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light/dark theme" aria-pressed="false" title="Toggle theme" class="topbar-icon-btn">☀️</button>
+    <button id="store-save-btn" class="store-btn" onclick="saveNow('manual')" aria-label="Save" title="Save now">💾<span class="store-btn-text"> Save</span></button>
+    <button id="store-close-btn" class="store-btn" onclick="saveAndClose()" aria-label="Save and close" title="Save and close">✕<span class="store-btn-text"> Close</span></button>
+  </div>
+</div>
+
+<!-- Data location chooser -->
+<div id="store-modal" role="dialog" aria-modal="true" aria-labelledby="store-title">
+  <div class="store-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div><h2 id="store-title">Where should your data be saved?</h2>
+        <div class="store-sub" id="store-current">Not chosen yet</div></div>
+      <button class="topbar-icon-btn" onclick="closeStoreModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="store-opt" id="store-opt-google">
+      <div class="store-opt-head"><strong>☁️ Your Google account</strong><span class="store-badge">Recommended</span></div>
+      <div class="store-desc">Saves to one private file in your Google Drive (folder "P&amp;L Dashboard") and keeps every device in step: computer, tablet and phone. Saves 5 seconds after each change, at most 30 seconds later, and checks for other devices' changes every minute. The app can only see files it made.</div>
+      <button class="btn btn-primary" onclick="chooseStore('google')">Use Google Drive</button>
+    </div>
+    <div class="store-opt" id="store-opt-file">
+      <div class="store-opt-head"><strong>💾 A file on this device</strong></div>
+      <div class="store-desc" id="store-file-desc"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline" id="store-file-btn" onclick="chooseStore('file')">Choose location…</button>
+        <button class="btn btn-outline" id="store-open-btn" onclick="openDataFile()">Open a data file…</button>
+      </div>
+    </div>
+    <div class="store-opt" id="store-opt-browser">
+      <div class="store-opt-head"><strong>🌐 This browser only</strong></div>
+      <div class="store-desc">Nothing leaves this browser. Clearing browser data or switching devices loses it.</div>
+      <button class="btn btn-outline" onclick="chooseStore('browser')">Keep in this browser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shown after Save & Close -->
+<div id="closed-overlay">
+  <div class="store-box" style="text-align:center;max-width:420px">
+    <div style="font-size:34px">✓</div>
+    <h2 style="margin:8px 0">You can close this tab</h2>
+    <div class="store-sub" id="closed-when"></div>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="reopenAfterClose()">Keep working</button>
   </div>
 </div>
 
@@ -2999,6 +3060,12 @@ tbody tr:hover { background: var(--surface2); }
           <span class="auto-dot"></span>
           <span style="font-size:12px;color:var(--muted)" id="backup-live-status">Auto-backup active</span>
         </div>
+      </div>
+
+      <div class="table-card" style="padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><div style="font-weight:700">Data location</div>
+          <div style="font-size:13px;color:var(--muted)">Choose Google Drive to keep every device in step, or a file on this device.</div></div>
+        <button class="btn btn-primary" onclick="openStoreModal()">Choose data location</button>
       </div>
 
       <!-- ── PROTECTION SCORE BANNER ── -->
@@ -3658,7 +3725,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.13.2';
+const APP_VERSION       = '8.14.0';
 try{ const _vb=document.getElementById('version-badge'); if(_vb) _vb.textContent='v'+APP_VERSION; }catch(e){}
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -3675,6 +3742,472 @@ const MAX_SNAPSHOTS     = 5;
 const AUTO_BACKUP_INTERVAL_MS = 30 * 60 * 1000;
 const ACTIVE_VIEW_KEY   = 'pl_active_view';   // last tab, for refresh-stays-put
 
+// ═══════════════════════════════════════════════════════════════════
+//  DATA STORE (8.14.0) — where the user's data lives, auto-save, sync
+//  Modes: 'google'  → one private JSON file in the user's Google Drive
+//                     (drive.file scope: the app sees only files it made),
+//                     shared by every device signed in to that account.
+//         'file'    → a file the user picks on this device (Chrome/Edge
+//                     desktop: remembered handle, saved in place).
+//         'download'→ browsers without folder access (iPhone, iPad,
+//                     Android, Firefox, Safari): Save downloads a dated copy.
+//         'browser' → this browser's storage only.
+//  Every mode keeps IndexedDB as the working copy. Records merge by id,
+//  newest modifiedAt wins, and deletions travel as tombstones so a row
+//  removed on one device doesn't come back from another.
+// ═══════════════════════════════════════════════════════════════════
+let STORE_MODE_KEY='pl_store_mode_v1', TOMBSTONES_KEY='pl_tombstones_v1', META_UPDATED_KEY='pl_meta_updated_v1',
+    DRIVE_META_KEY='pl_drive_meta_v1', DRIVE_TOKEN_KEY='pl_drive_token_v1', LOCALFILE_META_KEY='pl_localfile_meta_v1';
+const DEVICE_ID_KEY='pl_device_id_v1';
+const SAVE_FILE_APP='P&L Dashboard', SAVE_FILE_FORMAT=1;
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const SAVE_DEBOUNCE_MS=5000;      // save 5 s after the last change…
+const AUTOSAVE_MAX_MS=30000;      // …and never later than 30 s after the first unsaved change
+const REMOTE_CHECK_MS=60000;      // look for other devices' changes every minute
+let _dataDirty=false, _dirtySince=0, _saving=false, _saveAgain=false, _applyingRemote=false;
+let _lastSavedAt=null, _storeErr='', _saveDebounce=null, _autosaveTimer=null, _remoteTimer=null;
+let driveToken=null, driveTokenExp=0, localFileHandle=null, _storeReady=false;
+
+function setStoreKeys(s){
+  STORE_MODE_KEY='pl_store_mode_v1'+s; TOMBSTONES_KEY='pl_tombstones_v1'+s; META_UPDATED_KEY='pl_meta_updated_v1'+s;
+  DRIVE_META_KEY='pl_drive_meta_v1'+s; DRIVE_TOKEN_KEY='pl_drive_token_v1'+s; LOCALFILE_META_KEY='pl_localfile_meta_v1'+s;
+}
+function _ls(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
+function _lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function storeMode(){ return _ls(STORE_MODE_KEY,null); }
+function canPickFolder(){ return typeof window.showSaveFilePicker==='function' && typeof window.showOpenFilePicker==='function'; }
+function deviceLabel(){
+  const ua=navigator.userAgent||'';
+  const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux':'device';
+  const br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'browser';
+  return `${br} on ${os}`;
+}
+function deviceId(){ let id=localStorage.getItem(DEVICE_ID_KEY); if(!id){ id='dev_'+Math.random().toString(36).slice(2,10); localStorage.setItem(DEVICE_ID_KEY,id); } return id; }
+function _safeName(s){ return String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60); }
+function dataFileName(stamp){
+  const biz=_safeName(settings.bizName)||'My Business';
+  if(!stamp) return `P&L Dashboard - ${biz}.json`;
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `P&L Dashboard - ${biz} - ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.json`;
+}
+
+// ── Tombstones and change tracking ─────────────────────────────────
+function loadTombstones(){ return _ls(TOMBSTONES_KEY,{}) || {}; }
+function saveTombstones(t){
+  const cutoff=new Date(Date.now()-400*864e5).toISOString();   // keep ~13 months
+  const out={}; Object.entries(t).forEach(([k,v])=>{ if(v>=cutoff) out[k]=v; }); _lsSet(TOMBSTONES_KEY,out);
+}
+function recordTombstone(id){ if(_applyingRemote) return; const t=loadTombstones(); t[String(id)]=new Date().toISOString(); saveTombstones(t); markDataDirty(); }
+function clearTombstone(id){ const t=loadTombstones(); if(t[String(id)]){ delete t[String(id)]; saveTombstones(t); return true; } return false; }
+function markMetaChanged(){ if(_applyingRemote || !_storeReady) return; localStorage.setItem(META_UPDATED_KEY,JSON.stringify(new Date().toISOString())); markDataDirty(); }
+function markDataDirty(){
+  if(_applyingRemote) return;
+  if(!_dataDirty){ _dataDirty=true; _dirtySince=Date.now(); }
+  renderStoreStatus();
+  if(!_storeReady) return;
+  const m=storeMode(); if(!m || m==='browser' || m==='download') return;
+  clearTimeout(_saveDebounce);
+  const wait=Math.max(0,Math.min(SAVE_DEBOUNCE_MS, _dirtySince+AUTOSAVE_MAX_MS-Date.now()));
+  _saveDebounce=setTimeout(()=>saveNow('auto'), wait);
+}
+
+// ── The save file ──────────────────────────────────────────────────
+async function buildSaveFile(){
+  const txns=await dbGetAll();
+  return { app:SAVE_FILE_APP, format:SAVE_FILE_FORMAT, appVersion:APP_VERSION,
+    savedAt:new Date().toISOString(), savedOn:deviceLabel(), deviceId:deviceId(),
+    business:settings.bizName||'', transactionCount:txns.length,
+    metaUpdatedAt:_ls(META_UPDATED_KEY,'')||'', settings:{...settings},
+    categories:loadCategories(), categoryTypes:loadCategoryTypes(), categorySections:loadCategorySections(),
+    tombstones:loadTombstones(), transactions:txns };
+}
+function isSaveFile(f){ return f && f.app===SAVE_FILE_APP && Array.isArray(f.transactions); }
+
+// Merges a save file into this device. Returns what changed, and whether
+// this device holds anything the file doesn't (so it should be saved back).
+async function mergeSaveFile(file){
+  if(!isSaveFile(file)){
+    // A plain backup from "Export JSON" ({settings, transactions}) is accepted too.
+    if(file && Array.isArray(file.transactions)) file={app:SAVE_FILE_APP,format:0,transactions:file.transactions,settings:file.settings||null,tombstones:{},metaUpdatedAt:''};
+    else throw new Error('This is not a P&L Dashboard data file');
+  }
+  _applyingRemote=true;
+  try{
+    const ts=t=>t.modifiedAt||t.createdAt||'';
+    const local=await dbGetAll();
+    const localById=new Map(local.map(t=>[String(t.id),t]));
+    const remoteById=new Map(file.transactions.map(t=>[String(t.id),t]));
+    const localTomb=loadTombstones(), remoteTomb=file.tombstones||{}, tomb={...localTomb};
+    Object.entries(remoteTomb).forEach(([id,t])=>{ if(!tomb[id]||tomb[id]<t) tomb[id]=t; });
+    const put=[], del=[]; let added=0, updated=0, localAhead=false;
+    remoteById.forEach((r,id)=>{
+      if(tomb[id] && tomb[id]>=ts(r)) return;
+      const l=localById.get(id);
+      if(!l){ put.push(r); added++; }
+      else if(ts(r)>ts(l)){ put.push(r); updated++; }
+      else if(ts(l)>ts(r)) localAhead=true;
+    });
+    localById.forEach((l,id)=>{
+      if(tomb[id] && tomb[id]>=ts(l)){ del.push(l.id); return; }
+      if(!remoteById.has(id)) localAhead=true;
+    });
+    Object.keys(localTomb).forEach(id=>{ if(!remoteTomb[id]) localAhead=true; });
+    if(put.length) await dbBulkPut(put);
+    for(const id of del){ try{ await _dbDeleteRaw(id); }catch(e){} }
+    saveTombstones(tomb);
+    // Categories, P&L sections and settings: the side changed most recently wins clashes
+    const lm=_ls(META_UPDATED_KEY,'')||'', rm=file.metaUpdatedAt||'';
+    const remoteNewer=rm>lm;
+    if(rm!==lm && !remoteNewer) localAhead=true;
+    const pick=(a,b)=>remoteNewer?{...a,...(b||{})}:{...(b||{}),...a};
+    if(file.categoryTypes) saveCategoryTypes(pick(loadCategoryTypes(),file.categoryTypes));
+    if(file.categorySections) saveCategorySections(pick(loadCategorySections(),file.categorySections));
+    if(Array.isArray(file.categories)){
+      const a=loadCategories(), b=file.categories;
+      saveCategories([...new Set(remoteNewer?[...b,...a]:[...a,...b])]);
+      try{ CATEGORIES=loadCategories(); }catch(e){}
+    }
+    if(file.settings && (remoteNewer || !settings.bizName)){
+      settings={...settings,...file.settings};
+      localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+      try{ updateSidebarBiz(); }catch(e){}
+    }
+    if(remoteNewer) localStorage.setItem(META_UPDATED_KEY,JSON.stringify(rm));
+    return { added, updated, deleted:del.length, localAhead };
+  } finally { _applyingRemote=false; }
+}
+function _dbDeleteRaw(id){
+  return new Promise((resolve,reject)=>{ const tx=db.transaction(STORE_NAME,'readwrite'); tx.objectStore(STORE_NAME).delete(id).onsuccess=()=>resolve(); tx.onerror=e=>reject(e.target.error); });
+}
+function _afterRemoteMerge(res){
+  if(res.added||res.updated||res.deleted){
+    try{ refreshDashboard(); }catch(e){}
+    try{ takeSnapshot(true); }catch(e){}
+  }
+}
+
+// ── Google Drive ───────────────────────────────────────────────────
+function _currentEmail(){ try{ return (JSON.parse(localStorage.getItem(AUTH_SESSION_KEY)||'{}')||{}).email||''; }catch(e){ return ''; } }
+function loadDriveToken(){
+  const o=_ls(DRIVE_TOKEN_KEY,null);
+  if(o && o.exp>Date.now()+60000){ driveToken=o.token; driveTokenExp=o.exp; } else { driveToken=null; driveTokenExp=0; }
+}
+function driveTokenValid(){ return !!driveToken && Date.now()<driveTokenExp-60000; }
+// Google issues browser apps a one-hour pass. A fresh one needs a click (a
+// popup that closes on its own once access was granted before), so the app
+// asks only when a save or check actually needs it.
+function requestDriveToken(firstTime){
+  return new Promise((resolve,reject)=>{
+    if(!window.google || !google.accounts || !google.accounts.oauth2){ reject(new Error('Google sign-in has not loaded yet. Check the connection and try again.')); return; }
+    const client=google.accounts.oauth2.initTokenClient({
+      client_id:GOOGLE_CLIENT_ID, scope:DRIVE_SCOPE, login_hint:_currentEmail()||undefined,
+      callback:r=>{
+        if(r.error){ reject(new Error(r.error==='access_denied'?'Google Drive access was not allowed':'Google said: '+r.error)); return; }
+        driveToken=r.access_token; driveTokenExp=Date.now()+((+r.expires_in)||3600)*1000;
+        _lsSet(DRIVE_TOKEN_KEY,{token:driveToken,exp:driveTokenExp}); resolve(driveToken);
+      },
+      error_callback:e=>{
+        const t=e&&e.type;
+        reject(new Error(t==='popup_failed_to_open'?'The browser blocked the Google window. Allow pop-ups for this site and press Save again.'
+          : t==='popup_closed'?'The Google window closed before access was given. If Google showed an error, this address ('+location.origin+') may not be set up for Google yet.'
+          : 'Google sign-in did not finish.'));
+      }
+    });
+    client.requestAccessToken({prompt:firstTime?'consent':''});
+  });
+}
+async function driveFetch(url,opts={},raw=false){
+  if(!driveTokenValid()) { const e=new Error('Google needs you to continue — press Save'); e.code='auth'; throw e; }
+  const res=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+driveToken}});
+  if(res.status===401){ driveToken=null; driveTokenExp=0; localStorage.removeItem(DRIVE_TOKEN_KEY); const e=new Error('Google access expired — press Save to continue'); e.code='auth'; throw e; }
+  if(!res.ok){ let msg=''; try{ msg=(await res.json()).error.message; }catch(_){} throw new Error(`Google Drive error ${res.status}${msg?': '+msg:''}`); }
+  return raw?res:res.json();
+}
+const DRIVE_FIELDS='id,name,version,modifiedTime,trashed';
+async function driveFindDataFile(){
+  const meta=_ls(DRIVE_META_KEY,{})||{};
+  if(meta.fileId){
+    try{ const f=await driveFetch(`https://www.googleapis.com/drive/v3/files/${meta.fileId}?fields=${DRIVE_FIELDS}`); if(f && !f.trashed) return f; }catch(e){ if(e.code==='auth') throw e; }
+  }
+  const q=encodeURIComponent("appProperties has { key='plDashboardData' and value='1' } and trashed=false");
+  const r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=5&fields=files(${DRIVE_FIELDS})`);
+  return (r.files&&r.files[0])||null;
+}
+async function driveFolderId(){
+  const q=encodeURIComponent("appProperties has { key='plDashboardFolder' and value='1' } and trashed=false");
+  const r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1&fields=files(id)`);
+  if(r.files&&r.files[0]) return r.files[0].id;
+  const f=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:'P&L Dashboard',mimeType:'application/vnd.google-apps.folder',appProperties:{plDashboardFolder:'1'}})});
+  return f.id;
+}
+// Resumable upload: handles any size (multipart is capped at 5 MB).
+async function driveWrite(fileId, content){
+  const meta=fileId?{}:{name:dataFileName(false),mimeType:'application/json',parents:[await driveFolderId()],appProperties:{plDashboardData:'1'},
+    description:'Data for P&L Dashboard. Keep this file: the app saves and syncs here.'};
+  const url=fileId?`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=resumable&fields=${DRIVE_FIELDS}`
+                  :`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=${DRIVE_FIELDS}`;
+  const init=await driveFetch(url,{method:fileId?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/json'},body:JSON.stringify(meta)},true);
+  const loc=init.headers.get('Location');
+  if(!loc) throw new Error('Google Drive did not accept the upload');
+  const res=await fetch(loc,{method:'PUT',headers:{'Content-Type':'application/json'},body:content});
+  if(!res.ok) throw new Error('Google Drive upload failed ('+res.status+')');
+  return res.json();
+}
+async function driveReadFile(id){ const res=await driveFetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,{},true); return res.json(); }
+
+// Pull the Drive copy if another device changed it, then write ours.
+async function syncWithDrive(forceWrite){
+  let f=await driveFindDataFile();
+  const meta=_ls(DRIVE_META_KEY,{})||{};
+  let mustWrite=!!forceWrite || _dataDirty || !f;
+  if(f && String(f.version)!==String(meta.version||'')){
+    const res=await mergeSaveFile(await driveReadFile(f.id));
+    _afterRemoteMerge(res);
+    if(res.localAhead) mustWrite=true;
+  }
+  if(mustWrite){
+    const payload=JSON.stringify(await buildSaveFile());
+    const wasDirtyAt=_dirtySince;
+    f=await driveWrite(f&&f.id, payload);
+    if(_dirtySince===wasDirtyAt) _dataDirty=false;
+  }
+  _lsSet(DRIVE_META_KEY,{fileId:f.id,name:f.name,version:f.version,modifiedTime:f.modifiedTime,lastSync:new Date().toISOString()});
+  return f;
+}
+
+// ── A file on this device (File System Access API) ────────────────
+const HANDLE_DB='PLDashboardHandles';
+function _handleDb(){ return new Promise((res,rej)=>{ const r=indexedDB.open(HANDLE_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('handles'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function saveHandle(h){ const d=await _handleDb(); return new Promise((res,rej)=>{ const tx=d.transaction('handles','readwrite'); tx.objectStore('handles').put(h,STORE_MODE_KEY); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+async function loadHandle(){ try{ const d=await _handleDb(); return await new Promise(res=>{ const r=d.transaction('handles').objectStore('handles').get(STORE_MODE_KEY); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null); }); }catch(e){ return null; } }
+async function _readHandle(h){ const f=await h.getFile(); if(!f.size) return null; try{ return JSON.parse(await f.text()); }catch(e){ throw new Error(`${h.name} is not a P&L Dashboard data file`); } }
+async function _writeHandle(h){
+  const payload=JSON.stringify(await buildSaveFile());
+  const w=await h.createWritable(); await w.write(new Blob([payload],{type:'application/json'})); await w.close();
+}
+async function chooseLocalFile(){
+  const h=await window.showSaveFilePicker({ suggestedName:dataFileName(false), id:'pl-dashboard-data', startIn:'documents',
+    types:[{description:'P&L Dashboard data',accept:{'application/json':['.json']}}] });
+  await attachLocalFile(h);
+}
+async function openLocalFile(){
+  const [h]=await window.showOpenFilePicker({ id:'pl-dashboard-data', startIn:'documents', multiple:false,
+    types:[{description:'P&L Dashboard data',accept:{'application/json':['.json']}}] });
+  if(h.requestPermission && (await h.requestPermission({mode:'readwrite'}))!=='granted') throw new Error('The browser did not allow saving to that file');
+  await attachLocalFile(h);
+}
+async function attachLocalFile(h){
+  const existing=await _readHandle(h).catch(e=>{ throw e; });
+  if(existing){ _afterRemoteMerge(await mergeSaveFile(existing)); }
+  localFileHandle=h; await saveHandle(h);
+  _lsSet(STORE_MODE_KEY,'file'); _lsSet(LOCALFILE_META_KEY,{name:h.name,linkedAt:new Date().toISOString()});
+  await _writeHandle(h); _dataDirty=false; _lastSavedAt=new Date();
+  const m=_ls(LOCALFILE_META_KEY,{}); m.lastSave=_lastSavedAt.toISOString(); _lsSet(LOCALFILE_META_KEY,m);
+}
+async function reopenLocalFile(fromClick){
+  const h=localFileHandle||await loadHandle(); if(!h) return false;
+  let perm=h.queryPermission?await h.queryPermission({mode:'readwrite'}):'granted';
+  if(perm!=='granted' && fromClick && h.requestPermission) perm=await h.requestPermission({mode:'readwrite'});
+  if(perm!=='granted') return false;
+  localFileHandle=h;
+  const existing=await _readHandle(h);
+  if(existing){ const res=await mergeSaveFile(existing); _afterRemoteMerge(res); if(res.localAhead) markDataDirty(); }
+  return true;
+}
+
+// ── Download / open copies (browsers without folder access) ───────
+async function downloadDataCopy(){
+  const payload=JSON.stringify(await buildSaveFile());
+  download(new Blob([payload],{type:'application/json'}), dataFileName(true), 'application/json');
+  _dataDirty=false; _lastSavedAt=new Date(); const m=_ls(LOCALFILE_META_KEY,{})||{}; m.lastSave=_lastSavedAt.toISOString(); _lsSet(LOCALFILE_META_KEY,m);
+}
+function openDataFileFromInput(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; if(!f) return;
+    try{ const res=await mergeSaveFile(JSON.parse(await f.text())); _afterRemoteMerge(res); closeStoreModal();
+      toast(`✓ Opened ${f.name}: ${res.added.toLocaleString()} added, ${res.updated.toLocaleString()} updated, ${res.deleted.toLocaleString()} removed`,'success');
+    }catch(e){ toast(e.message,'error'); } };
+  inp.click();
+}
+
+// ── Save orchestration ─────────────────────────────────────────────
+async function saveNow(reason){
+  const mode=storeMode();
+  if(_saving){ _saveAgain=true; return false; }
+  if(!mode){ if(reason==='manual') openStoreModal(); return false; }
+  if(mode==='browser'){ _dataDirty=false; renderStoreStatus(); if(reason==='manual') toast('Saved in this browser. To keep a copy elsewhere, choose a data location.','info',{action:{label:'Choose',onClick:openStoreModal}}); return true; }
+  if(mode==='download' && reason!=='manual' && reason!=='close') return false;   // downloads only on request
+  _saving=true; _storeErr=''; renderStoreStatus('saving');
+  try{
+    if(mode==='google'){
+      if(!driveTokenValid()){
+        if(reason!=='manual' && reason!=='close'){ _storeErr='auth'; return false; }
+        await requestDriveToken(false);
+      }
+      await syncWithDrive(reason==='manual');
+    } else if(mode==='file'){
+      if(!localFileHandle){ const ok=await reopenLocalFile(reason==='manual'||reason==='close'); if(!ok){ _storeErr='file'; return false; } }
+      const wasDirtyAt=_dirtySince;
+      await _writeHandle(localFileHandle);
+      if(_dirtySince===wasDirtyAt) _dataDirty=false;
+      const m=_ls(LOCALFILE_META_KEY,{})||{}; m.lastSave=new Date().toISOString(); _lsSet(LOCALFILE_META_KEY,m);
+    } else if(mode==='download'){
+      await downloadDataCopy();
+    }
+    _lastSavedAt=new Date();
+    if(reason==='manual') toast('✓ Saved '+storeWhereText(),'success');
+    return true;
+  }catch(e){
+    console.warn('[save]',e);
+    _storeErr=e.code==='auth'?'auth':(e.message||'error');
+    if(reason==='manual'||reason==='close') toast('Not saved: '+(e.message||e),'error',{duration:8000});
+    return false;
+  }finally{
+    _saving=false; renderStoreStatus();
+    if(_saveAgain){ _saveAgain=false; setTimeout(()=>saveNow('auto'),500); }
+  }
+}
+function storeWhereText(){
+  const m=storeMode();
+  if(m==='google'){ const d=_ls(DRIVE_META_KEY,{})||{}; return 'to Google Drive'+(d.name?` (${d.name})`:''); }
+  if(m==='file'){ const d=_ls(LOCALFILE_META_KEY,{})||{}; return 'to '+(d.name||'your file'); }
+  if(m==='download') return 'as a downloaded copy';
+  return 'in this browser';
+}
+function _hhmm(d){ return d?new Date(d).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''; }
+function renderStoreStatus(state){
+  const lbl=document.getElementById('save-label'), dot=document.getElementById('save-dot'), mob=document.getElementById('store-save-btn');
+  const m=storeMode();
+  let text, cls='';
+  if(state==='saving'||_saving){ text='Saving…'; cls='saving'; }
+  else if(_storeErr==='auth'){ text='Google needs a click to sync — press Save'; cls='error'; }
+  else if(_storeErr==='file'){ text='Press Save to reopen your data file'; cls='error'; }
+  else if(_storeErr){ text='Not saved — '+_storeErr; cls='error'; }
+  else if(!m){ text=_dataDirty?'Choose where to save':'Choose where to save'; cls='warn'; }
+  else if(m==='browser'){ text='Saved in this browser only'; }
+  else if(_dataDirty){ text=m==='download'?'Unsaved changes — press Save to download a copy':'Unsaved changes'; cls='warn'; }
+  else { const t=_lastSavedAt||(m==='google'?(_ls(DRIVE_META_KEY,{})||{}).lastSync:(_ls(LOCALFILE_META_KEY,{})||{}).lastSave);
+    text=(m==='google'?'Synced':'Saved')+(t?' '+_hhmm(t):'')+' · '+(m==='google'?'Google Drive':m==='file'?((_ls(LOCALFILE_META_KEY,{})||{}).name||'file'):'download'); }
+  if(lbl){ lbl.textContent=text; lbl.title=text; }
+  if(dot){ dot.className='save-dot'+(cls==='saving'?' saving':cls==='error'?' error':cls==='warn'?' warn':''); }
+  if(mob){ mob.classList.toggle('store-dirty', !!(_dataDirty||_storeErr)); mob.title=text; }
+}
+
+// ── Close ──────────────────────────────────────────────────────────
+async function saveAndClose(){
+  const m=storeMode();
+  if(m && m!=='browser'){
+    const ok=await saveNow('close');
+    if(!ok && !confirm('Your latest changes could not be saved '+storeWhereText()+'. Close anyway? They stay in this browser.')) return;
+  }
+  try{ markActive && markActive(true); }catch(e){}
+  const ov=document.getElementById('closed-overlay');
+  if(ov){ ov.querySelector('#closed-when').textContent=_lastSavedAt?('Saved '+storeWhereText()+' at '+_hhmm(_lastSavedAt)+'.'):'Your data is kept in this browser.'; ov.style.display='flex'; }
+  try{ window.close(); }catch(e){}
+}
+function reopenAfterClose(){ const ov=document.getElementById('closed-overlay'); if(ov) ov.style.display='none'; storeCheckRemote(true); }
+
+// ── Choosing where data lives ──────────────────────────────────────
+function openStoreModal(){
+  const m=storeMode(), mod=document.getElementById('store-modal'); if(!mod) return;
+  const pick=canPickFolder();
+  document.getElementById('store-file-desc').innerHTML = pick
+    ? `Pick a folder and file name once. We suggest <strong>Documents</strong> and <strong>${escapeHtml(dataFileName(false))}</strong>. The app saves there automatically and opens it next time.`
+    : `This browser can't save into a chosen folder (iPhone, iPad, Android, Safari and Firefox can't). <strong>Save</strong> downloads a dated copy, like <strong>${escapeHtml(dataFileName(true))}</strong>, to Downloads or the Files app, and <strong>Open a data file</strong> loads one back. For automatic saving on this device, use Google Drive.`;
+  document.getElementById('store-file-btn').textContent = pick ? 'Choose location…' : 'Use downloaded copies';
+  document.getElementById('store-open-btn').style.display='';
+  ['google','file','browser'].forEach(k=>{ const c=document.getElementById('store-opt-'+k); if(c) c.classList.toggle('current', m===k || (k==='file'&&m==='download')); });
+  const cur=document.getElementById('store-current'); if(cur) cur.textContent = m ? 'Now: '+storeWhereText().replace(/^to |^as |^in /,'') : 'Not chosen yet';
+  mod.classList.add('open');
+}
+function closeStoreModal(){ const mod=document.getElementById('store-modal'); if(mod) mod.classList.remove('open'); }
+async function chooseStore(kind){
+  try{
+    if(kind==='google'){
+      await requestDriveToken(true);
+      _lsSet(STORE_MODE_KEY,'google');
+      try{ if(typeof autoSyncEnabled!=='undefined' && autoSyncEnabled){ stopAutoSync(); autoSyncEnabled=false; localStorage.setItem(GSHEETS_AUTOSYNC_KEY,'false'); } }catch(e){}
+      renderStoreStatus('saving');
+      const f=await syncWithDrive(true);
+      _lastSavedAt=new Date(); _storeErr='';
+      toast(`✓ Using Google Drive: ${f.name} in your "P&L Dashboard" folder. Other devices signed in to this Google account will open the same data.`,'success',{duration:8000});
+    } else if(kind==='file'){
+      if(canPickFolder()){ await chooseLocalFile(); toast('✓ Saving to '+localFileHandle.name+'. The app will open it next time.','success'); }
+      else { _lsSet(STORE_MODE_KEY,'download'); await downloadDataCopy(); toast('✓ A dated copy was downloaded. Press Save whenever you want a new copy.','success'); }
+    } else if(kind==='browser'){
+      _lsSet(STORE_MODE_KEY,'browser'); _dataDirty=false;
+      toast('Your data stays in this browser only. Clearing browser data would delete it.','info',{duration:7000});
+    }
+    closeStoreModal(); startStoreTimers(); renderStoreStatus();
+  }catch(e){
+    if(e && e.name==='AbortError') return;    // picker cancelled
+    toast(e.message||String(e),'error',{duration:9000});
+  }
+}
+async function openDataFile(){
+  try{
+    if(canPickFolder()){ await openLocalFile(); closeStoreModal(); startStoreTimers(); toast('✓ Opened '+localFileHandle.name+'. Changes save there now.','success'); }
+    else openDataFileFromInput();
+  }catch(e){ if(e && e.name!=='AbortError') toast(e.message||String(e),'error'); }
+}
+
+// ── Timers, other devices, and leaving the page ────────────────────
+async function storeCheckRemote(userAction){
+  const m=storeMode();
+  if(document.visibilityState!=='visible' && !userAction) return;
+  if(_saving) return;
+  try{
+    if(m==='google'){
+      if(!driveTokenValid()){ if(!userAction){ _storeErr='auth'; renderStoreStatus(); } return; }
+      _saving=true; renderStoreStatus('saving');
+      try{ await syncWithDrive(false); _storeErr=''; if(!_dataDirty) _lastSavedAt=new Date(); } finally { _saving=false; renderStoreStatus(); }
+    } else if(m==='file' && localFileHandle){
+      const f=await localFileHandle.getFile(); const meta=_ls(LOCALFILE_META_KEY,{})||{};
+      if(meta.lastSave && f.lastModified > new Date(meta.lastSave).getTime()+2000){
+        const res=await mergeSaveFile(JSON.parse(await f.text())); _afterRemoteMerge(res); if(res.localAhead) markDataDirty();
+        meta.lastSave=new Date().toISOString(); _lsSet(LOCALFILE_META_KEY,meta);
+      }
+    }
+  }catch(e){ console.warn('[store check]',e); if(e.code==='auth'){ _storeErr='auth'; renderStoreStatus(); } }
+}
+function startStoreTimers(){
+  clearInterval(_autosaveTimer); clearInterval(_remoteTimer);
+  _autosaveTimer=setInterval(()=>{ const m=storeMode(); if(_dataDirty && (m==='google'||m==='file') && Date.now()-_dirtySince>=AUTOSAVE_MAX_MS) saveNow('auto'); }, 10000);
+  _remoteTimer=setInterval(()=>{ if(!_dataDirty) storeCheckRemote(false); }, REMOTE_CHECK_MS);
+}
+// A click anywhere refreshes an expired Google pass (needs a user gesture).
+document.addEventListener('click', ()=>{
+  if(storeMode()==='google' && !driveTokenValid() && _storeErr==='auth' && !_saving){
+    requestDriveToken(false).then(()=>{ _storeErr=''; renderStoreStatus(); storeCheckRemote(true); if(_dataDirty) saveNow('auto'); }).catch(()=>{});
+  }
+}, true);
+document.addEventListener('visibilitychange', ()=>{
+  if(!_storeReady) return;
+  if(document.visibilityState==='hidden'){ if(_dataDirty && storeMode()==='file') saveNow('auto'); else if(_dataDirty && storeMode()==='google' && driveTokenValid()) saveNow('auto'); }
+  else storeCheckRemote(false);
+});
+window.addEventListener('beforeunload', (e)=>{
+  const m=storeMode();
+  if(_storeReady && _dataDirty && m && m!=='browser'){ e.preventDefault(); e.returnValue=''; return ''; }
+});
+
+async function initDataStore(){
+  loadDriveToken();
+  const m=storeMode();
+  _storeReady=true;
+  renderStoreStatus();
+  if(m==='google'){ await storeCheckRemote(true); }
+  else if(m==='file'){
+    const ok=await reopenLocalFile(false).catch(()=>false);
+    if(!ok){ _storeErr='file'; renderStoreStatus(); const meta=_ls(LOCALFILE_META_KEY,{})||{};
+      toast(`Open your data file${meta.name?' "'+meta.name+'"':''} to keep saving there`,'info',{duration:20000,action:{label:'Open',onClick:async()=>{ try{ if(await reopenLocalFile(true)){ _storeErr=''; renderStoreStatus(); } }catch(e){ toast(e.message,'error'); } }}}); }
+  }
+  else if(!m){ setTimeout(()=>{ if(!storeMode()) openStoreModal(); }, 1500); }
+  if(_dataDirty) markDataDirty();
+  startStoreTimers();
+}
+
 function setUserStorageKeys(email) {
   if (!email) return;
   const s = '_' + email;
@@ -3689,6 +4222,7 @@ function setUserStorageKeys(email) {
   GSHEETS_AUTOSYNC_KEY = 'pl_gsheets_autosync_v1' + s;
   INDUSTRY_PICKED_KEY  = 'pl_industry_picked' + s;
   FS_HANDLE_KEY        = 'pl_fs_handle_name' + s;
+  setStoreKeys(s);
 }
 
 async function migrateOldDataIfNeeded() {
@@ -3834,6 +4368,7 @@ function loadCategories() {
 }
 function saveCategories(cats) {
   localStorage.setItem(CATEGORIES_KEY, JSON.stringify(cats));
+  markMetaChanged();
 }
 // Live categories — rebuilt each time from localStorage
 let CATEGORIES = loadCategories();
@@ -3848,6 +4383,7 @@ function loadCategoryTypes() {
 }
 function saveCategoryTypes(map) {
   localStorage.setItem(CATEGORY_TYPES_KEY, JSON.stringify(map));
+  markMetaChanged();
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -4232,6 +4768,8 @@ function openDB() {
 }
 
 function dbPut(txn) {
+  // A record put back after a delete (undo) must outrank its tombstone.
+  if (txn && clearTombstone(txn.id)) txn.modifiedAt = new Date().toISOString();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).put(txn).onsuccess = e => resolve(e.target.result);
@@ -4251,7 +4789,7 @@ function dbGet(id) {
 function dbDelete(id) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).delete(id).onsuccess = () => resolve();
+    tx.objectStore(STORE_NAME).delete(id).onsuccess = () => { recordTombstone(id); resolve(); };
     tx.onerror = e => reject(e.target.error);
   });
 }
@@ -4447,6 +4985,7 @@ let snapTimer = null;
 function scheduleSnapshot() {
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => takeSnapshot(true), 3000);
+  markDataDirty();
   if (typeof scheduleAutoPush === 'function') scheduleAutoPush();
 }
 
@@ -5113,7 +5652,7 @@ async function fetchIncomingSheetRows(meta){
     amount:      parseFloat(r[idx['amount']]) || 0,
     month:       r[idx['month']]       || '',
     year:        parseInt(r[idx['year']]) || ''
-  })).filter(t => t.amount > 0);
+  })).filter(t => t.amount !== 0);
 }
 
 // Merges incoming sheet rows into local IndexedDB: same id -> update the
@@ -5365,6 +5904,7 @@ function saveSettings() {
   const ltEl = document.getElementById('setting-logout-timer');
   if (ltEl) { const v = parseInt(ltEl.value); settings.logoutMinutes = isNaN(v) ? 5 : v; }
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  markMetaChanged();
   applyLogoutTimer();
   updateSidebarBiz();
   document.getElementById('qa-currency-prefix').textContent = settings.currency;
@@ -6228,7 +6768,7 @@ const NONOP_EXPENSE_RE = /reconciliation discrep|loss on|other expense|penalt/i;
 // Names that are often, but not always, cost of goods. Offered unticked.
 const MAYBE_COGS_RE = /inventor|shipping|freight|purchases|materials|packaging|royalt|franchise fee|merchandise/i;
 function loadCategorySections(){ try { return JSON.parse(localStorage.getItem(CATEGORY_SECTIONS_KEY)) || {}; } catch(_) { return {}; } }
-function saveCategorySections(map){ localStorage.setItem(CATEGORY_SECTIONS_KEY, JSON.stringify(map)); }
+function saveCategorySections(map){ localStorage.setItem(CATEGORY_SECTIONS_KEY, JSON.stringify(map)); markMetaChanged(); }
 function categorySection(cat, type, secMap){
   const m = secMap || loadCategorySections();
   const s = m[cat];
@@ -8734,10 +9274,10 @@ async function checkCloudRestoreNeeded(user) {
     document.getElementById('auth-progress-label').textContent = 'Loading your dashboard…';
     setTimeout(() => unlockApp(user, true), 500);
     setTimeout(() => {
-      if (!gsheetsToken) {
-        toast('Turn on cross-device sync to keep your devices in step', 'info', {
+      if (!gsheetsToken && !storeMode() && !document.getElementById('store-modal').classList.contains('open')) {
+        toast('Choose where to keep your data so every device stays in step', 'info', {
           duration: 15000,
-          action: { label: 'Enable', onClick: gsheetsSignIn }
+          action: { label: 'Choose', onClick: openStoreModal }
         });
       }
     }, 4000);
@@ -9660,6 +10200,7 @@ async function bootApp() {
 
   updateStorageInfo();
   startVersionCheckScheduler();
+  initDataStore();
 
   // Handle URL shortcuts (?action=add|import|dashboard) and Share Target.
   // Manifest shortcuts launch the PWA with these query params.
