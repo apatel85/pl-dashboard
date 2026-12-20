@@ -351,6 +351,16 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-20 (8.15.0)**: Plans. Module "PLANS 8.15.0": planTier() = pro | trial | free from
+  authUser.tier/plan/trialEndsAt (no authUser = pro, so tests and offline boot are unlimited).
+  Free: planViewFilter() shows only the latest year in views (dbQuery, dashboard, revenue,
+  expenses, monthly, filters); planCanAdd() caps entries at 500 (quick add, import); Reports
+  locked; chooseStore google/file locked. Raw dbGetAll stays full for save/sync/export.
+  Server (Master_Apps_DB, additive): tier, redeemed_at, trial_ends_at columns; pl_license_keys;
+  pl_account(email, create) makes a Free row with a 14-day trial; pl_redeem_key_for_email;
+  pl_my_license / pl_redeem_license_key (JWT); admin_mint_license_key(email,pin,...).
+  Email link sign-in via Supabase /auth/v1/otp, handled on return by handleMagicLinkReturn().
+  Checkout links: PLAN_CFG.checkoutMonthly / checkoutYearly (empty until the store exists).
 - **2026-12-20 (8.14.0)**: Save and sync. New DATA STORE module (search "DATA STORE 8.14.0"):
   one JSON save file (format pl-dashboard-data) in Google Drive (drive.file scope, folder
   "P&L Dashboard", found by appProperties) or a device file (File System Access handle kept in

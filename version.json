@@ -1,8 +1,36 @@
 {
-  "latest_version": "8.14.0",
+  "latest_version": "8.15.0",
   "minimum_version": "1.0.0",
   "download_url": "https://apatel85.github.io/pl-dashboard/",
   "release_notes": [
+    {
+      "version": "8.15.0",
+      "date": "2026-12-20",
+      "title": "Free Plan, Pro Trial and Email Sign-In",
+      "summary": "Anyone can sign in and start free with 14 days of Pro. Pro is $9.99 a month or $99.99 a year.",
+      "changes": [
+        {
+          "type": "feature",
+          "text": "New accounts start on the Free plan with a 14-day Pro trial. No card needed."
+        },
+        {
+          "type": "feature",
+          "text": "Sign in with an emailed link, no Google account needed."
+        },
+        {
+          "type": "feature",
+          "text": "Free shows the latest year of data and holds up to 500 entries. Older years are kept, never deleted, and unlock with Pro."
+        },
+        {
+          "type": "feature",
+          "text": "Pro adds every year, Reports, year-over-year, PDF and sync across devices. Upgrade or enter a license key from the plan badge."
+        },
+        {
+          "type": "improvement",
+          "text": "CSV export stays free on every plan, so moving your data out is always possible."
+        }
+      ]
+    },
     {
       "version": "8.14.0",
       "date": "2026-12-20",
