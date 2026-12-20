@@ -3347,6 +3347,16 @@ tbody tr:hover { background: var(--surface2); }
             <option value="expense">Expense / Cost</option>
           </select>
         </div>
+        <div style="margin-top:12px">
+          <label class="form-label">P&amp;L section</label>
+          <select class="form-select" id="cat-modal-section" style="width:100%;margin-top:6px">
+            <option value="">Standard (sales or operating expense)</option>
+            <option value="cogs">Cost of goods sold (expense)</option>
+            <option value="other_income">Other income: grants, interest, gains</option>
+            <option value="other_expense">Other expense: losses, penalties</option>
+          </select>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Decides where the category shows on the P&amp;L: gross profit uses cost of goods; other income and expense sit below operating profit.</div>
+        </div>
         <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
           <button class="btn btn-outline" onclick="closeCatModal()">Cancel</button>
           <button class="btn btn-primary" onclick="saveCategoryFromModal()">Save</button>
@@ -3481,6 +3491,7 @@ tbody tr:hover { background: var(--surface2); }
         <option value="creditcard">Credit card statement (charges, payments, refunds)</option>
         <option value="expense">Expense report / bills (all rows are expenses)</option>
         <option value="bankstatement">Bank / checking account statement (mixed)</option>
+        <option value="accounting">Accounting software export: QuickBooks, Xero, Wave</option>
       </select>
       <div id="import-source-hint" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
@@ -3518,8 +3529,9 @@ tbody tr:hover { background: var(--surface2); }
         </select>
       </div>
     </div>
+    <div id="import-check" style="display:none;margin-top:14px;padding:14px;background:var(--surface2);border:1px solid var(--amber);border-radius:8px;font-size:13px;line-height:1.5"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
-      <button class="btn btn-primary" onclick="applyMapping()">✓ Apply &amp; Import</button>
+      <button class="btn btn-primary" id="apply-mapping-btn" onclick="applyMapping()">✓ Check &amp; Import</button>
       <button class="btn btn-outline" onclick="closeMapping()">Cancel</button>
     </div>
   </div>
@@ -3646,7 +3658,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.12.3';
+const APP_VERSION       = '8.13.0';
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const DISMISSED_KEY     = 'pl_dismissed_version';
@@ -3672,6 +3684,7 @@ function setUserStorageKeys(email) {
   GSHEETS_KEY          = 'pl_gsheets_v4' + s;
   CATEGORIES_KEY       = 'pl_categories_v1' + s;
   CATEGORY_TYPES_KEY   = 'pl_category_types_v1' + s;
+  CATEGORY_SECTIONS_KEY = 'pl_category_sections_v1' + s;
   GSHEETS_AUTOSYNC_KEY = 'pl_gsheets_autosync_v1' + s;
   INDUSTRY_PICKED_KEY  = 'pl_industry_picked' + s;
   FS_HANDLE_KEY        = 'pl_fs_handle_name' + s;
@@ -3762,6 +3775,7 @@ function csvSanitize(v){const s=String(v==null?'':v);return /^[=+\-@\t\r]/.test(
 function csvCell(v){return '"'+csvSanitize(v).replace(/"/g,'""')+'"';}
 let CATEGORIES_KEY = 'pl_categories_v1';
 let CATEGORY_TYPES_KEY = 'pl_category_types_v1';
+let CATEGORY_SECTIONS_KEY = 'pl_category_sections_v1';
 const DEFAULT_CATEGORIES = [
   'Product Sales','Service Revenue','Consulting / Retainers','Online / Digital Sales',
   'Subscription Income','Other Revenue',
@@ -3875,6 +3889,9 @@ const NATIVE_FIELDS = [
   { key:'category',    label:'Category',            required:false, hint:'e.g. Product Sales, Rent' },
   { key:'source',      label:'Source / Account',    required:false, hint:'Per-row override — otherwise uses the name below' },
   { key:'description', label:'Description / Notes', required:false, hint:'Transaction details' },
+  { key:'accttype',    label:'Account Type',        required:false, hint:'Income / Cost of Goods Sold / Expense / Other Income (accounting exports)' },
+  { key:'debit',       label:'Debit',               required:false, hint:'Use with Credit instead of one Amount column' },
+  { key:'credit',      label:'Credit',              required:false, hint:'Use with Debit instead of one Amount column' },
 ];
 
 // ═══════════════════════════════════════════════════════════════════
@@ -3912,6 +3929,11 @@ const IMPORT_SOURCE_META = {
     hint: 'Every row is imported as Expense.',
     needsTypeColumn: false, showSign: false,
     sourceLabel: 'Source name (optional)', sourcePlaceholder: 'e.g. QuickBooks, Bill.com', sourceRequired: false
+  },
+  accounting: {
+    hint: 'For QuickBooks, Xero or Wave exports. Map an Account Type column if you have one (Income, Cost of Goods Sold, Expense, Other Income) — or a Type column. Separate Debit and Credit columns work too. Before anything is saved you get an import check that flags refunds, cost of goods and non-operating items and suggests how to file them.',
+    needsTypeColumn: true, showSign: false,
+    sourceLabel: 'Source / Account (optional)', sourcePlaceholder: 'e.g. QuickBooks', sourceRequired: false
   },
   bankstatement: {
     hint: 'Deposits import as Revenue, withdrawals as Expense — set which sign is which below.',
@@ -4096,7 +4118,7 @@ function resolveTxnType(ctx){
   const dl = String(descRaw||'').toLowerCase();
   const abs = Math.abs(amount);
 
-  if(source==='sales')   return { type:'revenue', signedAmount:abs };
+  if(source==='sales')   return { type:'revenue', signedAmount:abs, labelled:true };
   if(source==='expense'){
     // A refund/credit/return line item reduces the expense total — store it
     // negative (displays as a positive green amount; see fmtAmount()).
@@ -4128,14 +4150,23 @@ function resolveTxnType(ctx){
     return { type: isIn?'revenue':'expense', signedAmount:abs };
   }
 
+  if(source==='accounting'){
+    const t = ['revenue','income','sale'].some(k=>tl.includes(k)) ? 'revenue'
+      : ['expense','cost','cogs'].some(k=>tl.includes(k)) ? 'expense' : null;
+    if(t) return { type:t, signedAmount:abs, labelled:true };
+    return { type: amount>=0?'revenue':'expense', signedAmount:abs };
+  }
+
   // 'auto' — original heuristic, unchanged for backward compatibility.
   const type = ['revenue','income','credit','sale','sales','cr'].some(k=>tl.includes(k)) ? 'revenue'
     : ['expense','cost','debit','purchase','payment','dr'].some(k=>tl.includes(k)) ? 'expense'
     : (amount>=0?'revenue':'expense');
-  return { type, signedAmount:abs };
+  const labelled = ['revenue','income','sale','expense','cost'].some(k=>tl.includes(k));
+  return { type, signedAmount:abs, labelled };
 }
 
 function onImportSourceChange(){
+  if(typeof resetImportCheck==='function') resetImportCheck();
   const source = document.getElementById('import-source-type').value;
   const meta = IMPORT_SOURCE_META[source] || IMPORT_SOURCE_META.auto;
   document.getElementById('import-source-hint').textContent = meta.hint;
@@ -5016,6 +5047,9 @@ async function scanAllDataForDuplicates(){
   let newCount = 0;
   byHash.forEach(group => {
     if (group.length < 2) return;
+    // Identical rows that arrived together in one import are separate real
+    // transactions (e.g. two equal purchases the same day), not duplicates.
+    if (group.every(t => t.importBatch && t.importBatch === group[0].importBatch)) return;
     group.sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
     const existing = group[0];
     for (let i = 1; i < group.length; i++) {
@@ -5039,7 +5073,7 @@ async function reviewLocalDuplicates(){
   if (!pendingLocalDuplicates.length) { toast('No duplicate transactions found', 'info'); return; }
   const dups = pendingLocalDuplicates;
   const decision = await showDupReviewModal(dups, dups.length, {
-    subtitle: `${dups.length} transaction${dups.length===1?'':'s'} in your data look like duplicates of another entry (same date, amount, description, and type). Rows are removed by default — check any you want to keep as separate transactions.`,
+    subtitle: `${dups.length} transaction${dups.length===1?'':'s'} in your data look like duplicates of another entry (same date, amount, description, and type). Rows are kept by default — untick any you want to remove.`,
     selectAllLabel: 'Keep all flagged rows as separate transactions',
     cancelLabel: 'Review Later',
     confirmLabel: 'Apply',
@@ -6167,7 +6201,7 @@ async function renderMonthlyTable() {
   const all=await dbGetAll();
   const map={}; MONTHS.forEach(m=>{map[m]={revenue:0,expenses:0};});
   all.forEach(t=>{if(!map[t.month])map[t.month]={revenue:0,expenses:0};if(t.type==='revenue')map[t.month].revenue+=t.amount;else if(t.type==='expense')map[t.month].expenses+=t.amount;});
-  const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue>0||m.expenses>0);
+  const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue!==0||m.expenses!==0);
   const tbody=document.getElementById('monthly-tbody');
   if(!monthly.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">No data yet</td></tr>';return;}
   const totRev=monthly.reduce((s,m)=>s+m.revenue,0),totExp=monthly.reduce((s,m)=>s+m.expenses,0),totNet=totRev-totExp;
@@ -6184,7 +6218,22 @@ let _reportCharts = {};          // Chart.js instances for the active report
 let _lastReport   = null;        // { title, subtitle, csv:[[...]] } for export/print
 
 // COGS uses the same heuristic as the dashboard so numbers reconcile.
-function isCOGS(cat){ return String(cat||'').toLowerCase().includes('cog'); }
+// P&L section per category. Explicit choices (Categories tab, or the
+// import check) live in CATEGORY_SECTIONS_KEY; a category with no choice
+// falls back to its name (COGS_NAME_RE) so older data keeps working.
+const COGS_NAME_RE = /(^|[^a-z])cogs?([^a-z]|$)|cost of (goods|sales|labor|labour|revenue)/i;
+const NONOP_INCOME_RE = /grant|\bppp\b|\beidl\b|\bertc\b|employee retention|forgiv|gain on|interest income|insurance proceeds|other income|dividend/i;
+const NONOP_EXPENSE_RE = /reconciliation discrep|loss on|other expense|penalt/i;
+function loadCategorySections(){ try { return JSON.parse(localStorage.getItem(CATEGORY_SECTIONS_KEY)) || {}; } catch(_) { return {}; } }
+function saveCategorySections(map){ localStorage.setItem(CATEGORY_SECTIONS_KEY, JSON.stringify(map)); }
+function categorySection(cat, type, secMap){
+  const m = secMap || loadCategorySections();
+  const s = m[cat];
+  if (type==='revenue') return s==='other_income' ? 'other_income' : 'revenue';
+  if (s==='cogs' || s==='other_expense' || s==='opex') return s;
+  return COGS_NAME_RE.test(String(cat||'')) ? 'cogs' : 'opex';
+}
+function isCOGS(cat){ return categorySection(cat,'expense')==='cogs'; }
 
 // Parse a transaction's date to a Date, falling back to month/year fields.
 function txnDate(t){
@@ -6234,21 +6283,45 @@ function filterByRange(all, start, end){
 
 // ── P&L computation ──────────────────────────────────────────────
 function computePL(txns){
-  const rev={}, cogs={}, opex={};
+  const rev={}, cogs={}, opex={}, otherInc={}, otherExp={};
+  const secMap=loadCategorySections();
   // Only Revenue and Expense entries belong on an Income Statement — Owner's
   // Equity, Liability, and Asset entries are Balance Sheet items and must
   // never fall through into expenses just because they aren't revenue.
   txns.forEach(t=>{
     const cat=t.category||'Uncategorized', amt=+t.amount||0;
-    if(t.type==='revenue')      rev[cat]=(rev[cat]||0)+amt;
-    else if(t.type==='expense'){ if(isCOGS(cat)) cogs[cat]=(cogs[cat]||0)+amt; else opex[cat]=(opex[cat]||0)+amt; }
+    if(t.type!=='revenue' && t.type!=='expense') return;
+    const sec=categorySection(cat,t.type,secMap);
+    const bucket = sec==='revenue'?rev : sec==='other_income'?otherInc : sec==='cogs'?cogs : sec==='other_expense'?otherExp : opex;
+    bucket[cat]=(bucket[cat]||0)+amt;
   });
   const sum=o=>Object.values(o).reduce((s,v)=>s+v,0);
-  const totalRev=sum(rev), totalCogs=sum(cogs), totalOpex=sum(opex);
-  const grossProfit=totalRev-totalCogs, netProfit=grossProfit-totalOpex;
-  return {rev,cogs,opex,totalRev,totalCogs,totalOpex,grossProfit,netProfit,count:txns.length};
+  const totalRev=sum(rev), totalCogs=sum(cogs), totalOpex=sum(opex), totalOtherInc=sum(otherInc), totalOtherExp=sum(otherExp);
+  const grossProfit=totalRev-totalCogs, netOperating=grossProfit-totalOpex;
+  const netProfit=netOperating+totalOtherInc-totalOtherExp;
+  return {rev,cogs,opex,otherInc,otherExp,totalRev,totalCogs,totalOpex,totalOtherInc,totalOtherExp,grossProfit,netOperating,netProfit,count:txns.length};
 }
 const _sortCats=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+// Renders a section's categories; QuickBooks-style "Parent:Child" names are
+// grouped under their parent with a subtotal so sub-accounts don't show as a
+// long flat list. Returns {html, csv} rows.
+function _sectionRows(map, base){
+  const groups={}, order=[];
+  Object.entries(map).forEach(([c,v])=>{ const i=c.indexOf(':'); const parent=i>0?c.slice(0,i):c; if(!groups[parent]){groups[parent]=[];order.push(parent);} groups[parent].push([c,v]); });
+  const tot=g=>g.reduce((s,r)=>s+r[1],0);
+  order.sort((a,b)=>tot(groups[b])-tot(groups[a]));
+  let html=''; const csv=[];
+  order.forEach(parent=>{
+    const g=groups[parent];
+    const nested=g.some(([c])=>c!==parent);
+    if(!nested){ g.forEach(([c,v])=>{ html+=_lineRow(c,v,base); csv.push([c,v.toFixed(2),fmtPctOf(v,base)]); }); return; }
+    html+=`<tr><td colspan="3" style="padding:6px 12px 2px 28px;font-weight:600">${escapeHtml(parent)}</td></tr>`;
+    g.sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{ const label=c===parent?'(general)':c.slice(parent.length+1); html+=`<tr><td style="padding:4px 12px 4px 44px">${escapeHtml(label)}</td><td style="text-align:right;padding:4px 12px">${fmt(v)}</td><td style="text-align:right;padding:4px 12px;color:var(--muted)">${fmtPctOf(v,base)}</td></tr>`; csv.push([c,v.toFixed(2),fmtPctOf(v,base)]); });
+    const t=tot(g); html+=`<tr><td style="padding:4px 12px 8px 28px;color:var(--muted)">Total ${escapeHtml(parent)}</td><td style="text-align:right;padding:4px 12px 8px;color:var(--muted)">${fmt(t)}</td><td style="text-align:right;padding:4px 12px 8px;color:var(--muted)">${fmtPctOf(t,base)}</td></tr>`;
+    csv.push(['Total '+parent,t.toFixed(2),fmtPctOf(t,base)]);
+  });
+  return {html,csv};
+}
 
 // ── View lifecycle ───────────────────────────────────────────────
 async function renderReportsView(){
@@ -6365,37 +6438,37 @@ function buildPLReport(all){
   const tf=readTimeframe();
   const p=computePL(filterByRange(all,tf.start,tf.end));
   const R=p.totalRev;
-  let rows=_secRow('Revenue');
-  _sortCats(p.rev).forEach(([c,v])=>rows+=_lineRow(c,v,R));
-  rows+=_subRow('Total Revenue',R,R,'positive-val');
-  if(p.totalCogs>0){
-    rows+=_secRow('Cost of Goods Sold');
-    _sortCats(p.cogs).forEach(([c,v])=>rows+=_lineRow(c,v,R));
-    rows+=_subRow('Total COGS',p.totalCogs,R,'negative-val');
-    rows+=_subRow('Gross Profit',p.grossProfit,R,p.grossProfit>=0?'positive-val':'negative-val');
+  const csv=[['Line Item','Amount','% of Revenue']];
+  let rows='';
+  const section=(title,map,totalLabel,total,cls)=>{
+    rows+=_secRow(title); csv.push([title.toUpperCase(),'','']);
+    const r=_sectionRows(map,R); rows+=r.html; csv.push(...r.csv);
+    rows+=_subRow(totalLabel,total,R,cls); csv.push([totalLabel,total.toFixed(2),fmtPctOf(total,R)]);
+  };
+  section('Revenue',p.rev,'Total Revenue',R,'positive-val');
+  if(Object.keys(p.cogs).length){
+    section('Cost of Goods Sold',p.cogs,'Total COGS',p.totalCogs,'negative-val');
+    rows+=_subRow('Gross Profit',p.grossProfit,R,p.grossProfit>=0?'positive-val':'negative-val'); csv.push(['Gross Profit',p.grossProfit.toFixed(2),fmtPctOf(p.grossProfit,R)]);
   }
-  rows+=_secRow('Operating Expenses');
-  _sortCats(p.opex).forEach(([c,v])=>rows+=_lineRow(c,v,R));
-  rows+=_subRow('Total Operating Expenses',p.totalOpex,R,'negative-val');
+  section('Operating Expenses',p.opex,'Total Operating Expenses',p.totalOpex,'negative-val');
+  const hasOther=Object.keys(p.otherInc).length||Object.keys(p.otherExp).length;
+  if(hasOther){
+    rows+=_subRow('Net Operating Income',p.netOperating,R,p.netOperating>=0?'positive-val':'negative-val'); csv.push(['Net Operating Income',p.netOperating.toFixed(2),fmtPctOf(p.netOperating,R)]);
+    if(Object.keys(p.otherInc).length) section('Other Income',p.otherInc,'Total Other Income',p.totalOtherInc,'positive-val');
+    if(Object.keys(p.otherExp).length) section('Other Expenses',p.otherExp,'Total Other Expenses',p.totalOtherExp,'negative-val');
+  }
   rows+=`<tr class="total-row" style="border-top:2px solid var(--border)"><td style="padding:12px"><strong style="font-size:15px">Net ${p.netProfit>=0?'Profit':'Loss'}</strong></td><td class="${p.netProfit>=0?'positive-val':'negative-val'}" style="text-align:right;padding:12px"><strong style="font-size:15px">${fmt(p.netProfit)}</strong></td><td style="text-align:right;padding:12px"><strong>${fmtPctOf(p.netProfit,R)}</strong></td></tr>`;
+  csv.push([`Net ${p.netProfit>=0?'Profit':'Loss'}`,p.netProfit.toFixed(2),fmtPctOf(p.netProfit,R)]);
   const html=
     `<div class="kpi-grid" style="margin-bottom:16px">
        <div class="kpi-card teal"><div class="kpi-label">Total Revenue</div><div class="kpi-value positive">${fmt(R)}</div><div class="kpi-sub">${p.count.toLocaleString()} transactions</div></div>
        <div class="kpi-card amber"><div class="kpi-label">Gross Profit</div><div class="kpi-value amber">${fmt(p.grossProfit)}</div><div class="kpi-sub">Margin ${fmtPctOf(p.grossProfit,R)}</div></div>
        <div class="kpi-card red"><div class="kpi-label">Total Expenses</div><div class="kpi-value negative">${fmt(p.totalCogs+p.totalOpex)}</div><div class="kpi-sub">COGS + operating</div></div>
-       <div class="kpi-card ${p.netProfit>=0?'green':'red'}"><div class="kpi-label">Net ${p.netProfit>=0?'Profit':'Loss'}</div><div class="kpi-value ${p.netProfit>=0?'positive':'negative'}">${fmt(p.netProfit)}</div><div class="kpi-sub">Net margin ${fmtPctOf(p.netProfit,R)}</div></div>
+       <div class="kpi-card ${p.netProfit>=0?'green':'red'}"><div class="kpi-label">Net ${p.netProfit>=0?'Profit':'Loss'}</div><div class="kpi-value ${p.netProfit>=0?'positive':'negative'}">${fmt(p.netProfit)}</div><div class="kpi-sub">${hasOther?`Operating ${fmt(p.netOperating)} · `:''}Net margin ${fmtPctOf(p.netProfit,R)}</div></div>
      </div>
      <div class="table-card"><div class="table-wrap"><table>
        <thead><tr><th>Line Item</th><th style="text-align:right">Amount</th><th style="text-align:right">% of Revenue</th></tr></thead>
        <tbody>${rows}</tbody></table></div></div>`;
-  const csv=[['Line Item','Amount','% of Revenue']];
-  csv.push(['REVENUE','','']); _sortCats(p.rev).forEach(([c,v])=>csv.push([c,v.toFixed(2),fmtPctOf(v,R)]));
-  csv.push(['Total Revenue',R.toFixed(2),'100%']);
-  if(p.totalCogs>0){ csv.push(['COST OF GOODS SOLD','','']); _sortCats(p.cogs).forEach(([c,v])=>csv.push([c,v.toFixed(2),fmtPctOf(v,R)]));
-    csv.push(['Total COGS',p.totalCogs.toFixed(2),fmtPctOf(p.totalCogs,R)]); csv.push(['Gross Profit',p.grossProfit.toFixed(2),fmtPctOf(p.grossProfit,R)]); }
-  csv.push(['OPERATING EXPENSES','','']); _sortCats(p.opex).forEach(([c,v])=>csv.push([c,v.toFixed(2),fmtPctOf(v,R)]));
-  csv.push(['Total Operating Expenses',p.totalOpex.toFixed(2),fmtPctOf(p.totalOpex,R)]);
-  csv.push([`Net ${p.netProfit>=0?'Profit':'Loss'}`,p.netProfit.toFixed(2),fmtPctOf(p.netProfit,R)]);
   return {title:'Profit & Loss Statement', subtitle:tf.label, html, csv};
 }
 
@@ -6471,6 +6544,11 @@ function buildYoYReport(all){
   rows+=_secRow('Operating Expenses');
   union(pc.opex,pp.opex).forEach(c=>rows+=line(c,pc.opex[c]||0,pp.opex[c]||0));
   rows+=line('Total Operating Expenses',pc.totalOpex,pp.totalOpex,true);
+  if(pc.totalOtherInc||pp.totalOtherInc||pc.totalOtherExp||pp.totalOtherExp){
+    rows+=line('Net Operating Income',pc.netOperating,pp.netOperating,true);
+    if(pc.totalOtherInc||pp.totalOtherInc){ rows+=_secRow('Other Income'); union(pc.otherInc,pp.otherInc).forEach(c=>rows+=line(c,pc.otherInc[c]||0,pp.otherInc[c]||0)); }
+    if(pc.totalOtherExp||pp.totalOtherExp){ rows+=_secRow('Other Expenses'); union(pc.otherExp,pp.otherExp).forEach(c=>rows+=line(c,pc.otherExp[c]||0,pp.otherExp[c]||0)); }
+  }
   rows+=`<tr class="total-row" style="border-top:2px solid var(--border)"><td style="padding:12px"><strong>Net ${pc.netProfit>=0?'Profit':'Loss'}</strong></td><td style="text-align:right;padding:12px">${fmt(pp.netProfit)}</td><td style="text-align:right;padding:12px">${fmt(pc.netProfit)}</td>${chgCell(pc.netProfit,pp.netProfit)}</tr>`;
   const html=
     `<div class="chart-card" style="margin-bottom:16px"><div class="chart-title">${prev} vs ${year} <span>Key metrics</span></div><div class="chart-wrap"><canvas id="rpt-yoy-chart"></canvas></div></div>
@@ -6491,6 +6569,9 @@ function buildYoYReport(all){
   cRow('Total COGS',pc.totalCogs,pp.totalCogs);
   cRow('Gross Profit',pc.grossProfit,pp.grossProfit);
   cRow('Total Operating Expenses',pc.totalOpex,pp.totalOpex);
+  cRow('Net Operating Income',pc.netOperating,pp.netOperating);
+  cRow('Total Other Income',pc.totalOtherInc,pp.totalOtherInc);
+  cRow('Total Other Expenses',pc.totalOtherExp,pp.totalOtherExp);
   cRow('Net Profit',pc.netProfit,pp.netProfit);
   return {title:'P&L — Year-over-Year', subtitle:`${prev} vs ${year}`, html, charts, csv};
 }
@@ -6528,7 +6609,7 @@ function buildMonthlyTrendReport(all){
   const map={}; MONTHS.forEach(m=>map[m]={revenue:0,expenses:0});
   all.filter(t=>txnYear(t)===year).forEach(t=>{const d=txnDate(t); const mo=d?MONTHS[d.getMonth()]:t.month; if(!map[mo])map[mo]={revenue:0,expenses:0}; if(t.type==='revenue')map[mo].revenue+=(+t.amount||0); else if(t.type==='expense')map[mo].expenses+=(+t.amount||0);});
   const data=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses}));
-  const active=data.filter(m=>m.revenue>0||m.expenses>0);
+  const active=data.filter(m=>m.revenue!==0||m.expenses!==0);
   const tR=active.reduce((s,m)=>s+m.revenue,0),tE=active.reduce((s,m)=>s+m.expenses,0),tN=tR-tE;
   let body=active.map(m=>{const mg=m.revenue>0?((m.net/m.revenue)*100).toFixed(1):'0.0';return`<tr><td style="padding:7px 12px"><strong>${m.month}</strong></td><td class="positive-val" style="text-align:right;padding:7px 12px">${fmt(m.revenue)}</td><td class="negative-val" style="text-align:right;padding:7px 12px">${fmt(m.expenses)}</td><td class="${m.net>=0?'positive-val':'negative-val'}" style="text-align:right;padding:7px 12px"><strong>${fmt(m.net)}</strong></td><td style="text-align:right;padding:7px 12px;color:var(--muted)">${mg}%</td></tr>`;}).join('');
   body+=`<tr class="total-row"><td style="padding:9px 12px">FY ${year}</td><td style="text-align:right;padding:9px 12px">${fmt(tR)}</td><td style="text-align:right;padding:9px 12px">${fmt(tE)}</td><td class="${tN>=0?'positive-val':'negative-val'}" style="text-align:right;padding:9px 12px">${fmt(tN)}</td><td style="text-align:right;padding:9px 12px">${tR>0?((tN/tR)*100).toFixed(1):'0.0'}%</td></tr>`;
@@ -6818,7 +6899,7 @@ async function refreshDashboard() {
 
   const map={};MONTHS.forEach(m=>{map[m]={revenue:0,expenses:0};});
   catScoped.forEach(t=>{if(!map[t.month])map[t.month]={revenue:0,expenses:0};if(t.type==='revenue')map[t.month].revenue+=t.amount;else if(t.type==='expense')map[t.month].expenses+=t.amount;});
-  const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue>0||m.expenses>0);
+  const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue!==0||m.expenses!==0);
   const monthNames = monthly.map(m=>m.month);
   if(activeMonths instanceof Set){
     const stillValid = [...activeMonths].filter(m=>monthNames.includes(m));
@@ -7212,19 +7293,26 @@ function finishCsvImport(rows){
 }
 
 function parseCSV(text){
-  return text.replace(/^﻿/,'').trim().split(/\r?\n/).map(line=>{
-    const r=[];let cur='',q=false,i=0;
-    while(i<line.length){
-      const ch=line[i];
-      if(ch==='"'){
-        if(q&&line[i+1]==='"'){cur+='"';i+=2;continue;}
-        q=!q;i++;continue;
-      }
-      if(ch===','&&!q){r.push(cur);cur='';i++;continue;}
-      cur+=ch;i++;
+  // Character-level parser: handles quoted commas, doubled quotes and line
+  // breaks inside quoted fields (memo fields in accounting exports).
+  text=String(text).replace(/^\uFEFF/,'');
+  const rows=[]; let row=[], cur='', q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){
+      if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=ch;
+      continue;
     }
-    r.push(cur);return r;
-  });
+    if(ch==='"'){q=true;continue;}
+    if(ch===','){row.push(cur);cur='';continue;}
+    if(ch==='\r'){continue;}
+    if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';continue;}
+    cur+=ch;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  while(rows.length && rows[rows.length-1].every(c=>c==='')) rows.pop();
+  return rows;
 }
 
 async function handleXLSXImport(e){
@@ -7407,7 +7495,7 @@ function renderFieldMapGrid(){
   NATIVE_FIELDS.forEach(field=>{
     const nd=document.createElement('div');nd.className='map-native '+(field.required?'map-required':'map-optional');nd.dataset.field=field.key;nd.innerHTML=`<div style="font-size:13px;font-weight:600">${field.label}</div><div style="font-size:10px;color:var(--teal);opacity:.7;margin-top:2px">${field.hint}</div>`;
     const arrow=document.createElement('div');arrow.className='map-arrow';arrow.dataset.field=field.key;arrow.textContent='→';
-    const sel=document.createElement('select');sel.className='map-select';sel.id='map-'+field.key;sel.dataset.field=field.key;
+    const sel=document.createElement('select');sel.className='map-select';sel.id='map-'+field.key;sel.dataset.field=field.key;sel.addEventListener('change',resetImportCheck);
     const o=document.createElement('option');o.value='';o.textContent=field.required?'— Select column —':'— Skip (optional) —';sel.appendChild(o);
     csvHeaders.forEach((h,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=h||`Column ${i+1}`;if(guesses[field.key]===i)opt.selected=true;sel.appendChild(opt);});
     grid.appendChild(nd);grid.appendChild(arrow);grid.appendChild(sel);
@@ -7451,150 +7539,227 @@ function onFooterToggleChange(){
 function autoGuessFields(headers){
   const h=headers.map((x,i)=>({lower:String(x||'').toLowerCase(),i}));
   const find=keys=>{for(const k of keys){const m=h.find(x=>x.lower.includes(k));if(m)return m.i;}return undefined;};
-  return{date:find(['date','time','period','day']),amount:find(['amount','total','value','price','sum']),type:find(['type','trans_type','cr/dr','credit']),category:find(['category','cat','class','account']),description:find(['description','desc','note','memo','detail','narration','name'])};
+  const exact=keys=>{for(const k of keys){const m=h.find(x=>x.lower.trim()===k);if(m)return m.i;}return undefined;};
+  const accttype=find(['account type','acct type','account class','account category']);
+  const debit=exact(['debit','debits','debit amount','dr']), credit=exact(['credit','credits','credit amount','cr']);
+  let category=find(['category','account name','account full','cat','class']);
+  if(category===undefined){ const a=h.find(x=>x.lower.includes('account')&&x.i!==accttype); category=a?a.i:undefined; }
+  let type=find(['type','trans_type','cr/dr']); if(type===accttype) type=h.find(x=>x.lower.includes('type')&&x.i!==accttype)?.i;
+  return{date:find(['date','time','period','day']),amount:find(['amount','total','value','price','sum']),type,category,description:find(['description','desc','note','memo','detail','narration','name']),accttype,debit,credit};
 }
 
+function resetImportCheck(){
+  _importCheck=null;
+  const el=document.getElementById('import-check'); if(el){el.style.display='none';el.innerHTML='';}
+  const b=document.getElementById('apply-mapping-btn'); if(b) b.textContent='✓ Check & Import';
+}
 function closeMapping(){
+  resetImportCheck();
   document.getElementById('mapping-modal').classList.remove('open');
   parsedCSV=null; csvHeaderRowIndex=0; csvFooterRowIndexes=new Set(); csvStructure=null;
 }
 
+// ── Import: build rows, then CHECK them before anything is saved ─────
+// The raw file is never rewritten. Anything that looks off (refunds that a
+// Type column would flip to positive, cost-of-goods or non-operating
+// categories, unreadable dates, rows repeated inside the file, balance-sheet
+// lines) is flagged in the import check with a suggested fix; the user's
+// choices there decide how the rows are stored.
+let _importCheck=null;
+function _num(v,numFmt){
+  const str=String(v==null?'':v).trim(); if(str==='') return NaN;
+  const acct=/^\(([0-9.,$\s]+)\)$/.exec(str); const core=acct?acct[1]:str;
+  const isEU=numFmt==='eu'||(numFmt==='auto'&&/^-?[0-9]{1,3}(\.[0-9]{3})+(,[0-9]{2})$/.test(core.replace(/^-/,'')));
+  let n=isEU?parseFloat(core.replace(/\./g,'').replace(',','.')):parseFloat(core.replace(/[$€£,\s]/g,''));
+  if(acct) n=-n; return n;
+}
+function _parseImportDate(dateVal,fmt){
+  if(dateVal instanceof Date) return isNaN(dateVal)?null:dateVal;
+  const v=String(dateVal||'').trim(); if(!v) return null;
+  let d;
+  if(/^\d{4}-\d{2}-\d{2}/.test(v)){ const [y,m,dd]=v.slice(0,10).split('-').map(Number); d=new Date(y,m-1,dd); }
+  else if(/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}$/.test(v)){
+    let [a,b,c]=v.split(/[\/\-.]/).map(Number); if(c<100) c+=2000;
+    const dmy = fmt==='dmy' || (fmt==='auto' && a>12);
+    d = dmy ? new Date(c,b-1,a) : new Date(c,a-1,b);
+  } else { d=new Date(v); }
+  return (!d||isNaN(d))?null:d;
+}
+function _acctTypeInfo(raw){
+  const s=String(raw||'').toLowerCase().trim(); if(!s) return null;
+  if(s.includes('other income')) return {type:'revenue',section:'other_income'};
+  if(s.includes('other expense')) return {type:'expense',section:'other_expense'};
+  if(s.includes('cost of goods')||s.includes('cogs')||s.includes('cost of sales')) return {type:'expense',section:'cogs'};
+  if(s.includes('income')||s.includes('revenue')) return {type:'revenue',section:''};
+  if(s.includes('expense')) return {type:'expense',section:''};
+  return {skip:true};
+}
+
 async function applyMapping(){
+  if(_importCheck){ return finishImportFromCheck(); }
   const importSource=document.getElementById('import-source-type').value;
   const sourceMeta=IMPORT_SOURCE_META[importSource]||IMPORT_SOURCE_META.auto;
   const ccSign=document.getElementById('map-sign-convention')?document.getElementById('map-sign-convention').value:'pos';
   const bankSign=ccSign;
-  const mapping={};let err=false;
-  NATIVE_FIELDS.forEach(f=>{
-    const v=document.getElementById('map-'+f.key).value;
-    const required=f.key==='type'?sourceMeta.needsTypeColumn:f.required;
-    if(required&&v===''){toast(`"${f.label}" is required`,'error');err=true;return;}
-    mapping[f.key]=v===''?null:parseInt(v);
-  });
-  if(err)return;
+  const mapping={};
+  NATIVE_FIELDS.forEach(f=>{ const v=document.getElementById('map-'+f.key).value; mapping[f.key]=v===''?null:parseInt(v); });
+  const dc = mapping.debit!==null || mapping.credit!==null;
+  if(mapping.date===null){ toast('"Date" is required','error'); return; }
+  if(mapping.amount===null && !dc){ toast('Map an "Amount" column, or Debit and Credit columns','error'); return; }
+  if(sourceMeta.needsTypeColumn && mapping.type===null && mapping.accttype===null && !dc){ toast('Map a "Type" or "Account Type" column','error'); return; }
   const globalSourceName=(document.getElementById('import-source-name').value||'').trim();
   if(sourceMeta.sourceRequired && !globalSourceName && mapping.source===null){
     toast(`Please enter "${sourceMeta.sourceLabel.replace(' *','')}" — or map a Source column below`,'error');
     return;
   }
-  const rows=getDataRows();const newTxns=[];let skipped=0,skippedTransfers=0;
-  const usedGuessedCategories=new Set();
-  // Fetched once up front (not per row) — used both as the prediction
-  // engine's history signal below and for duplicate detection afterward.
+  const numFmt=document.getElementById('map-num-fmt')?document.getElementById('map-num-fmt').value:'auto';
+  const dateFmt=document.getElementById('map-date-fmt')?document.getElementById('map-date-fmt').value:'auto';
+  const rows=getDataRows();
   const existing = await dbGetAll();
+  const secMap=loadCategorySections();
+  const built=[]; const stats={blank:0,unparseable:0,transfers:0,balanceSheet:0,badDates:0,negLabelled:0,negLabelledAmt:0};
+  const negSamples=[]; const badDateSamples=[]; const acctSections={};
   rows.forEach((row,idx)=>{
-    const dateVal=mapping.date!==null?row[mapping.date]:'';
-    const amountRaw=mapping.amount!==null?row[mapping.amount]:'0';
-    const typeRaw=mapping.type!==null?row[mapping.type]:'';
-    const descVal=mapping.description!==null?(row[mapping.description]||''):'';
-    const srcVal=(mapping.source!==null?(row[mapping.source]||'').trim():'')||globalSourceName;
-    const _amtStr=String(amountRaw).trim();
-    const _numFmt=document.getElementById('map-num-fmt')?document.getElementById('map-num-fmt').value:'auto';
-    const _acct=/^\(([0-9.,]+)\)$/.exec(_amtStr);
-    const _core=_acct?_acct[1]:_amtStr;   // strip accounting parens, keep the number as-is
-    const _isEU=_numFmt==='eu'||(_numFmt==='auto'&&/^-?[0-9]{1,3}(\.[0-9]{3})+(,[0-9]{2})$/.test(_core.replace(/^-/,'')));
-    // Normalize the magnitude the same way whether or not it was in parens, so
-    // the decimal point is preserved: (99.00) → 99.00, not 9900.
-    let amount=_isEU?parseFloat(_core.replace(/\./g,'').replace(',','.')):parseFloat(_core.replace(/[$€£,\s]/g,''));
-    if(_acct)amount=-amount;   // parentheses = accounting negative
-    if(isNaN(amount)){skipped++;return;}
-
-    const resolved=resolveTxnType({source:importSource,typeRaw,amount,ccSign,bankSign,descRaw:descVal});
-    if(resolved.skip){skippedTransfers++;return;}
-    const type=resolved.type;
-
-    let catVal=mapping.category!==null?(row[mapping.category]||'').trim():'';
-    let catConfirmed=true,catConfidence=null,catSource=null;
-    if(!catVal){
-      // No category column mapped (or the cell was blank) — predict one from
-      // this business's own history first, merchant keywords second. Either
-      // way it's a guess, not a fact, so it's flagged for review rather than
-      // written as final (see Review Categories).
-      const predicted=predictCategoryFromRules(descVal,type,existing,null);
-      if(predicted){
-        catVal=predicted.category;
-        catConfidence=predicted.confidence;
-        catSource=predicted.source;
-        if(predicted.source==='merchant')usedGuessedCategories.add(predicted.category);
-      } else {
-        catVal='Uncategorized';
-      }
-      catConfirmed=false;
+    const cell=k=>mapping[k]!==null?row[mapping[k]]:'';
+    const dateVal=cell('date'), descVal=String(cell('description')||''), typeRaw=cell('type');
+    const first=String(row[0]||'').trim();
+    if(/^total\b/i.test(first) || row.every(c=>String(c==null?'':c).trim()==='')){ stats.blank++; return; }
+    let amount, drcr=false;
+    if(dc){ const dr=_num(cell('debit'),numFmt), cr=_num(cell('credit'),numFmt); if(isNaN(dr)&&isNaN(cr)){ if(!String(dateVal).trim()){stats.blank++;return;} stats.unparseable++; return; } amount=(isNaN(dr)?0:dr)-(isNaN(cr)?0:cr); drcr=true; }
+    else { amount=_num(cell('amount'),numFmt); if(isNaN(amount)){ if(!String(dateVal).trim()){stats.blank++;return;} stats.unparseable++; return; } }
+    let catVal=String(cell('category')||'').trim();
+    let type, signed, labelled=false, section=null;
+    const at=mapping.accttype!==null?_acctTypeInfo(cell('accttype')):null;
+    if(at && at.skip){ stats.balanceSheet++; return; }
+    if(at){ type=at.type; section=at.section; labelled=true; }
+    if(drcr){
+      if(!type){ const r=resolveTxnType({source:importSource==='accounting'?'accounting':importSource,typeRaw,amount:-amount,ccSign,bankSign,descRaw:descVal}); if(r.skip){stats.transfers++;return;} type=r.type; }
+      signed = type==='revenue' ? -amount : amount;   // natural sign: credits raise revenue, debits raise expenses
+      labelled=true;
+    } else if(type){
+      signed=amount;
+    } else {
+      const r=resolveTxnType({source:importSource,typeRaw,amount,ccSign,bankSign,descRaw:descVal});
+      if(r.skip){stats.transfers++;return;}
+      type=r.type; signed=r.signedAmount; labelled=!!r.labelled;
+      if(labelled && amount<0){ signed=amount; } // keep the file's sign for now; the import check asks
     }
-
-    const _dateFmt=document.getElementById('map-date-fmt')?document.getElementById('map-date-fmt').value:'auto';
-    let parsed;
-    if(dateVal&&dateVal.match(/^\d{4}-\d{2}-\d{2}$/)){parsed=new Date(dateVal+'T00:00:00');}
-    else if(_dateFmt==='dmy'&&dateVal&&dateVal.match(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/)){const p=dateVal.split(/[\/\-]/);parsed=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]));}
-    else if(_dateFmt==='mdy'&&dateVal&&dateVal.match(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/)){const p=dateVal.split(/[\/\-]/);parsed=new Date(parseInt(p[2]),parseInt(p[0])-1,parseInt(p[1]));}
-    else{parsed=new Date(dateVal);}
-    const date=(!parsed||isNaN(parsed))?dateVal:parsed.toISOString().split('T')[0];
-    const month=(!parsed||isNaN(parsed))?'Unknown':MONTHS[parsed.getMonth()];
-    const year=(!parsed||isNaN(parsed))?'':parsed.getFullYear();
-    newTxns.push(stampNewTxn({id:Date.now()+idx+Math.random(),date,type,category:catVal,description:descVal,amount:resolved.signedAmount,month,year,source:srcVal,categoryConfirmed:catConfirmed,categoryConfidence:catConfidence,categorySource:catSource}));
+    if(labelled && !drcr && !at && amount<0){ stats.negLabelled++; stats.negLabelledAmt+=amount; if(negSamples.length<4) negSamples.push({desc:descVal||catVal,amount,type,category:catVal}); }
+    const parsed=_parseImportDate(dateVal,dateFmt);
+    if(!parsed){ stats.badDates++; if(badDateSamples.length<3) badDateSamples.push(String(dateVal)); }
+    if(catVal && section!==null && section!==undefined) acctSections[catVal]=section;
+    built.push({idx,row,parsed,dateVal,type,signed,raw:amount,labelled,drcr,catVal,descVal,srcVal:(mapping.source!==null?String(cell('source')||'').trim():'')||globalSourceName});
   });
 
-  // Remember this source's name so the next import of the same kind of file
-  // (e.g. next month's card statement) starts pre-filled.
-  if(globalSourceName){
-    try{
-      const names=JSON.parse(localStorage.getItem(LAST_IMPORT_SOURCE_NAMES_KEY))||{};
-      names[importSource]=globalSourceName;
-      localStorage.setItem(LAST_IMPORT_SOURCE_NAMES_KEY,JSON.stringify(names));
-    }catch(e){}
-  }
+  // Category suggestions (never applied without the user's tick)
+  const catsByType={revenue:new Set(),expense:new Set()};
+  built.forEach(b=>{ if(b.catVal) catsByType[b.type].add(b.catVal); });
+  const cogsSuggest=[...catsByType.expense].filter(c=>acctSections[c]===undefined && !secMap[c] && COGS_NAME_RE.test(c));
+  const otherIncSuggest=[...catsByType.revenue].filter(c=>acctSections[c]===undefined && !secMap[c] && NONOP_INCOME_RE.test(c));
+  const otherExpSuggest=[...catsByType.expense].filter(c=>acctSections[c]===undefined && !secMap[c] && NONOP_EXPENSE_RE.test(c));
+  const fromAcct=Object.entries(acctSections).filter(([c,sec])=>sec && secMap[c]!==sec);
+  // Repeats inside the file (kept: usually separate purchases on the same day)
+  const seen=new Map(); let repeats=0;
+  built.forEach(b=>{ const k=`${b.parsed?localISODate(b.parsed):b.dateVal}|${Math.abs(b.signed).toFixed(2)}|${b.descVal.trim().toLowerCase()}|${b.type}`; if(seen.has(k)) repeats++; else seen.set(k,1); });
 
-  // Newly-guessed categories (e.g. "Vehicle & Fuel" from a gas-station charge)
-  // go into the saved category list so they show up in the picker afterward —
-  // same pattern as applying an industry template.
-  if(usedGuessedCategories.size){
-    const merged=[...new Set([...loadCategories(),...usedGuessedCategories])];
-    saveCategories(merged);
-    CATEGORIES=merged;
-  }
+  const journalNoType = dc && mapping.accttype===null;
+  _importCheck={built,stats,importSource,globalSourceName,existing,cogsSuggest,otherIncSuggest,otherExpSuggest,fromAcct,repeats,journalNoType};
+  const issues = journalNoType || stats.negLabelled || cogsSuggest.length || otherIncSuggest.length || otherExpSuggest.length || fromAcct.length || stats.badDates || repeats || stats.balanceSheet || stats.unparseable;
+  if(!issues) return finishImportFromCheck();
+  renderImportCheck(negSamples,badDateSamples);
+}
 
-  // Duplicate detection: hash incoming rows against existing transactions.
-  // Same (date|amount|description|type) is treated as a duplicate. Shows
-  // each flagged pair (existing vs. incoming) so the user can decide
-  // row-by-row instead of one blind all-or-nothing confirm().
-  const existingByHash = new Map(existing.map(t => [t.contentHash || txnHash(t), t]));
+function renderImportCheck(negSamples,badDateSamples){
+  const c=_importCheck, st=c.stats; const el=document.getElementById('import-check');
+  const list=(arr,name)=>arr.map((x,i)=>`<label style="display:flex;gap:6px;align-items:flex-start;margin:2px 0 2px 18px"><input type="checkbox" data-sec="${name}" data-cat="${escapeHtml(x)}" checked style="margin-top:3px"> <span>${escapeHtml(x)}</span></label>`).join('');
+  let h=`<div style="font-weight:700;margin-bottom:6px">🔎 Import check: ${c.built.length.toLocaleString()} rows ready. Nothing is saved yet, and your file is not changed.</div>`;
+  if(c.journalNoType) h+=`<div style="margin-top:10px;color:var(--amber)"><strong>This looks like a journal or general ledger with Debit and Credit columns but no Account Type column.</strong> Bank, card, loan and equity lines can't be told apart from income and expenses, so totals would be wrong. Suggested fix: add an Account Type column (from your chart of accounts) and map it, or import a file with only income and expense accounts.</div>`;
+  if(st.negLabelled){
+    const ex=negSamples.map(n=>`${escapeHtml(n.category||n.desc)} ${fmt(n.amount)}`).join('; ');
+    h+=`<div style="margin-top:10px"><strong>${st.negLabelled.toLocaleString()} rows have negative amounts</strong> (total ${fmt(st.negLabelledAmt)}) under a Revenue or Expense label, such as ${ex}. In accounting exports these are refunds, credits or corrections that should reduce the line.
+      <label style="display:flex;gap:6px;margin:4px 0 0 18px"><input type="radio" name="ic-neg" value="keep" checked> Keep them as reductions (suggested)</label>
+      <label style="display:flex;gap:6px;margin:2px 0 0 18px"><input type="radio" name="ic-neg" value="abs"> Treat them as positive amounts</label></div>`;
+  }
+  if(c.fromAcct.length) h+=`<div style="margin-top:10px"><strong>${c.fromAcct.length} categories get their P&amp;L section from the Account Type column</strong> (cost of goods, other income or other expense). You can change any of them later in Categories.</div>`;
+  if(c.cogsSuggest.length) h+=`<div style="margin-top:10px"><strong>These look like cost of goods sold.</strong> Ticked ones count toward gross profit:${list(c.cogsSuggest,'cogs')}</div>`;
+  if(c.otherIncSuggest.length) h+=`<div style="margin-top:10px"><strong>These look like non-operating income</strong> (grants, loan forgiveness, interest, gains). Ticked ones go under Other Income, below operating profit:${list(c.otherIncSuggest,'other_income')}</div>`;
+  if(c.otherExpSuggest.length) h+=`<div style="margin-top:10px"><strong>These look like other expenses.</strong> Ticked ones go under Other Expenses:${list(c.otherExpSuggest,'other_expense')}</div>`;
+  if(st.badDates) h+=`<div style="margin-top:10px"><strong>${st.badDates} rows have dates that can't be read</strong> (e.g. ${badDateSamples.map(escapeHtml).join(', ')}). They'll be skipped. Try another Date format above if that's wrong.</div>`;
+  if(st.balanceSheet) h+=`<div style="margin-top:10px">${st.balanceSheet.toLocaleString()} balance-sheet rows (bank, cards, loans, equity) will be left out of the P&amp;L.</div>`;
+  if(st.unparseable) h+=`<div style="margin-top:10px">${st.unparseable} rows have no readable amount and will be skipped.</div>`;
+  if(c.repeats) h+=`<div style="margin-top:10px">${c.repeats.toLocaleString()} rows repeat another row in this file (same date, amount and description). They'll be kept as separate transactions, since that is usually two real purchases.</div>`;
+  el.innerHTML=h; el.style.display='block';
+  document.getElementById('apply-mapping-btn').textContent='✓ Import with these choices';
+  if(el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function finishImportFromCheck(){
+  const c=_importCheck; if(!c) return;
+  const el=document.getElementById('import-check');
+  const negChoice=(el.querySelector('input[name="ic-neg"]:checked')||{value:'keep'}).value;
+  // Sections: from the Account Type column, plus whatever the user ticked
+  const sec=loadCategorySections();
+  c.fromAcct.forEach(([cat,s])=>{ sec[cat]=s; });
+  el.querySelectorAll('input[data-sec]').forEach(cb=>{ if(cb.checked) sec[cb.dataset.cat]=cb.dataset.sec; });
+  saveCategorySections(sec);
+  const batch='imp_'+Date.now();
+  const newTxns=[]; const usedGuessedCategories=new Set(); const allCats=new Set(); let skippedDates=0;
+  c.built.forEach(b=>{
+    if(!b.parsed){ skippedDates++; return; }
+    let amt=b.signed; if(b.labelled && !b.drcr && b.raw<0 && negChoice==='abs') amt=Math.abs(amt);
+    let catVal=b.catVal, catConfirmed=true, catConfidence=null, catSource=null;
+    if(!catVal){
+      const predicted=predictCategoryFromRules(b.descVal,b.type,c.existing,null);
+      if(predicted){ catVal=predicted.category; catConfidence=predicted.confidence; catSource=predicted.source; if(predicted.source==='merchant')usedGuessedCategories.add(predicted.category); }
+      else catVal='Uncategorized';
+      catConfirmed=false;
+    } else allCats.add(catVal+'\u0000'+b.type);
+    const d=b.parsed;
+    newTxns.push(stampNewTxn({id:Date.now()+b.idx+Math.random(),date:localISODate(d),type:b.type,category:catVal,description:b.descVal,amount:amt,month:MONTHS[d.getMonth()],year:d.getFullYear(),source:b.srcVal,categoryConfirmed:catConfirmed,categoryConfidence:catConfidence,categorySource:catSource,importBatch:batch}));
+  });
+  if(c.globalSourceName){
+    try{ const names=JSON.parse(localStorage.getItem(LAST_IMPORT_SOURCE_NAMES_KEY))||{}; names[c.importSource]=c.globalSourceName; localStorage.setItem(LAST_IMPORT_SOURCE_NAMES_KEY,JSON.stringify(names)); }catch(e){}
+  }
+  // Imported category names join the category list with their type, so they
+  // can be edited (and their P&L section changed) from the Categories tab.
+  const merged=new Set(loadCategories()); const types=loadCategoryTypes();
+  usedGuessedCategories.forEach(x=>merged.add(x));
+  allCats.forEach(k=>{ const [name,type]=k.split('\u0000'); merged.add(name); if(!types[name]) types[name]=type; });
+  saveCategories([...merged]); saveCategoryTypes(types); CATEGORIES=[...merged];
+
+  // Duplicates against data already in the app (not within this file)
+  const existingByHash = new Map(c.existing.map(t => [t.contentHash || txnHash(t), t]));
   const dupePairs = [];
-  newTxns.forEach(t => {
-    const match = existingByHash.get(t.contentHash);
-    if (match) dupePairs.push({ existing: match, incoming: t });
-  });
+  newTxns.forEach(t => { const match = existingByHash.get(t.contentHash); if (match) dupePairs.push({ existing: match, incoming: t }); });
   let finalTxns = newTxns;
   if (dupePairs.length > 0) {
     const decision = await showDupReviewModal(dupePairs, newTxns.length);
-    if (decision === null) {
-      toast('Import cancelled', 'info');
-      return;
-    }
+    if (decision === null) { toast('Import cancelled', 'info'); return; }
     const dupeIncoming = new Set(dupePairs.map(d => d.incoming));
-    finalTxns = newTxns.filter(t => {
-      if (!dupeIncoming.has(t)) return true;
-      const idx = dupePairs.findIndex(d => d.incoming === t);
-      return decision.has(idx);
-    });
+    finalTxns = newTxns.filter(t => { if (!dupeIncoming.has(t)) return true; const i = dupePairs.findIndex(d => d.incoming === t); return decision.has(i); });
   }
   const skippedDupes = newTxns.length - finalTxns.length;
-
   const prog=document.getElementById('import-progress'),bar=document.getElementById('import-progress-bar');
   if(prog)prog.style.display='block';
   await dbBulkPut(finalTxns,pct=>{if(bar)bar.style.width=(pct*100)+'%';});
   if(bar)bar.style.width='100%';
   setTimeout(()=>{if(prog)prog.style.display='none';},600);
+  const st=c.stats;
   closeMapping();
   scheduleSnapshot();
-  const parts = [`✓ Imported ${finalTxns.length} transactions`];
-  if(skippedTransfers)parts.push(`${skippedTransfers} transfer${skippedTransfers===1?'':'s'} skipped (not P&L)`);
-  if(skipped)parts.push(`${skipped} unparseable`);
+  const parts = [`✓ Imported ${finalTxns.length.toLocaleString()} transactions`];
+  if(st.transfers)parts.push(`${st.transfers} transfer${st.transfers===1?'':'s'} skipped (not P&L)`);
+  if(st.balanceSheet)parts.push(`${st.balanceSheet} balance-sheet rows left out`);
+  if(st.unparseable)parts.push(`${st.unparseable} unparseable`);
+  if(skippedDates)parts.push(`${skippedDates} with unreadable dates skipped`);
   if(skippedDupes)parts.push(`${skippedDupes} duplicates skipped`);
   const unconfirmedCount = finalTxns.filter(t=>t.categoryConfirmed===false).length;
   if(unconfirmedCount)parts.push(`${unconfirmedCount} categor${unconfirmedCount===1?'y needs':'ies need'} review`);
   toast(parts.join(' · '),'success');
   showView(unconfirmedCount ? 'review-categories-view' : 'dashboard-view');
 }
+
+function localISODate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
 function txnHash(t){
   // Stable fingerprint for dedup. Round amount to 2dp to ignore float drift.
@@ -9371,7 +9536,7 @@ async function bootApp() {
   document.getElementById('setting-currency').value      = settings.currency || '$';
   document.getElementById('qa-currency-prefix').textContent = settings.currency || '$';
   document.getElementById('version-badge').textContent   = `v${APP_VERSION}`;
-  document.getElementById('qa-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('qa-date').value = localISODate(new Date());
   updateSidebarBiz();
 
   // 3. Layer 2 file backup UI
@@ -9627,7 +9792,7 @@ function addSignOutButton() {
   function catPillHTML(name, idx, type) {
     const safe = escapeHtml(name);
     return `<div class="cat-pill ${type}-pill">
-      <span class="cat-name" title="${safe}">${safe}</span>
+      <span class="cat-name" title="${safe}">${safe}${(()=>{const sc=loadCategorySections()[name];return sc?` <span style="font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:4px">${sc==='cogs'?'COGS':sc==='other_income'?'Other income':'Other expense'}</span>`:'';})()}</span>
       <span class="cat-actions">
         <button class="cat-btn" title="Rename" aria-label="Rename category" onclick="openEditCategoryModal(${idx})">✏️</button>
         <button class="cat-btn" title="Delete" aria-label="Delete category" onclick="deleteCategory(${idx})">🗑</button>
@@ -9648,6 +9813,7 @@ function addSignOutButton() {
     document.getElementById('cat-modal-title').textContent = 'Add Category';
     document.getElementById('cat-modal-name').value = '';
     document.getElementById('cat-modal-type').value = 'revenue';
+    document.getElementById('cat-modal-section').value = '';
     const m = document.getElementById('cat-modal');
     m.style.display = 'flex';
     setTimeout(() => document.getElementById('cat-modal-name').focus(), 80);
@@ -9662,6 +9828,7 @@ function addSignOutButton() {
     document.getElementById('cat-modal-title').textContent = 'Rename Category';
     document.getElementById('cat-modal-name').value = cat;
     document.getElementById('cat-modal-type').value = guessType(cat);
+    document.getElementById('cat-modal-section').value = loadCategorySections()[cat] || '';
     const m = document.getElementById('cat-modal');
     m.style.display = 'flex';
     setTimeout(() => document.getElementById('cat-modal-name').focus(), 80);
@@ -9680,6 +9847,7 @@ function addSignOutButton() {
     document.getElementById('cat-modal-title').textContent = 'New Category';
     document.getElementById('cat-modal-name').value = presetName || '';
     document.getElementById('cat-modal-type').value = (defaultType === 'revenue' || defaultType === 'expense') ? defaultType : 'expense';
+    document.getElementById('cat-modal-section').value = '';
     const m = document.getElementById('cat-modal');
     m.style.display = 'flex';
     setTimeout(() => document.getElementById('cat-modal-name').focus(), 80);
@@ -9693,7 +9861,11 @@ function addSignOutButton() {
   function saveCategoryFromModal() {
     const name = document.getElementById('cat-modal-name').value.trim();
     const chosenType = document.getElementById('cat-modal-type').value;
+    let chosenSection = document.getElementById('cat-modal-section').value;
+    if (chosenType==='revenue' && (chosenSection==='cogs'||chosenSection==='other_expense')) chosenSection='';
+    if (chosenType==='expense' && chosenSection==='other_income') chosenSection='';
     if (!name) { toast('Category name cannot be empty', 'error'); return; }
+    const _setSection = (oldName) => { const sec = loadCategorySections(); if (oldName && oldName!==name) delete sec[oldName]; if (chosenSection) sec[name]=chosenSection; else delete sec[name]; saveCategorySections(sec); };
     CATEGORIES = loadCategories();
 
     if (_quickAddCatResolve) {
@@ -9704,6 +9876,7 @@ function addSignOutButton() {
         const types = loadCategoryTypes();
         types[name] = chosenType;
         saveCategoryTypes(types);
+        _setSection(null);
         toast(`✓ Category "${name}" added`, 'success');
       }
       closeCatModal();
@@ -9722,6 +9895,7 @@ function addSignOutButton() {
       delete types[oldName];
       types[name] = chosenType;
       saveCategoryTypes(types);
+      _setSection(oldName);
       // Bulk rename in IndexedDB
       dbGetAll().then(all => {
         const toUpdate = all.filter(t => t.category === oldName);
@@ -9744,6 +9918,7 @@ function addSignOutButton() {
       const types = loadCategoryTypes();
       types[name] = chosenType;
       saveCategoryTypes(types);
+      _setSection(null);
       toast(`✓ Category "${name}" added`, 'success');
     }
 

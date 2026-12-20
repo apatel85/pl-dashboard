@@ -351,6 +351,20 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-20 (8.13.0)**: Tested against 9 years of real QuickBooks books
+  (13.6k P&L lines). Import no longer abs()es labelled negatives: new
+  two-step import (`applyMapping()` builds rows into `_importCheck`,
+  `renderImportCheck()` flags issues with suggested fixes, second click runs
+  `finishImportFromCheck()`); the raw file is never changed. New
+  `accounting` source; optional Account Type / Debit / Credit fields.
+  Category P&L sections in `pl_category_sections_v1` (`categorySection()`,
+  values cogs/other_income/other_expense; fallback `COGS_NAME_RE`);
+  `computePL()` returns netOperating, otherInc, otherExp. Dates built with
+  `localISODate()` (never `toISOString()` for a calendar date). Rows from
+  one import share `importBatch`, which the startup duplicate scan skips.
+  Tests ran in jsdom + fake-indexeddb (no Chromium download in that
+  environment), so the Playwright specs were not run.
+
 - **2026-10-10**: A licensed user still got Google `403 access_denied` at
   sign-in (video showed the popup stuck on Google's error page, so the 8.12.2
   fallback button never appeared). Root cause: sign-in requested Sheets/Drive
