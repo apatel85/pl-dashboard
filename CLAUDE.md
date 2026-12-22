@@ -351,6 +351,13 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-22 (8.16.0)**: Excel import. Import Data's `#file-input` and the drop zone accept
+  .xlsx/.xlsm/.xls (extensions + MIME types, so Android/iOS pickers stop graying them out).
+  `importSpreadsheetFile()` routes by `isExcelFile()`; `readExcelRows()` reads with SheetJS
+  (`cellNF:true`), `xlsxCellText()` turns date cells into local yyyy-mm-dd and numbers into
+  full-precision text, then rows go to `finishCsvImport()` (same mapping/import check as CSV).
+  Several non-empty sheets open `#sheet-pick-modal` (`pickWorkbookSheet()`). The Add page's
+  Excel button and linked-file sync use the same reader.
 - **2026-12-20 (8.15.0)**: Plans. Module "PLANS 8.15.0": planTier() = pro | trial | free from
   authUser.tier/plan/trialEndsAt (no authUser = pro, so tests and offline boot are unlimited).
   Free: planViewFilter() shows only the latest year in views (dbQuery, dashboard, revenue,
