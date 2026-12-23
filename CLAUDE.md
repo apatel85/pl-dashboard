@@ -351,6 +351,16 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-22 (8.17.0)**: QuickBooks Journal import. Raw Journal exports (Debit/Credit, no Account
+  Type) list both sides of every entry, so 8.16.0 showed revenue = expenses and $0 net. `applyMapping()`
+  now runs `journalAccountStats()` + `guessAccountKinds()` (names, parent names, transfer/card-payment
+  use, balance direction) and sorts each account into income/cogs/expense/other/skip; saved per user
+  under `pl_account_kinds_v1`. `renderAccountKindStep()` shows the sort, `journalChecks()` (balance,
+  mirror, net within revenue) and a latest-year preview; only unsure accounts are flagged. Optional
+  QuickBooks Account List file (`handleAccountListFile`). A 9-year real journal ties to QuickBooks on all 7
+  P&L lines. Recent Imports card on Import Data (`renderRecentImports`, `removeImportBatch`,
+  `dbBulkDelete`). Sticky `.mapping-actions` bar; 16px selects and 44px targets on phones.
+  Tests: /home/claude/work/test (jsdom app flow, not in repo).
 - **2026-12-22 (8.16.0)**: Excel import. Import Data's `#file-input` and the drop zone accept
   .xlsx/.xlsm/.xls (extensions + MIME types, so Android/iOS pickers stop graying them out).
   `importSpreadsheetFile()` routes by `isExcelFile()`; `readExcelRows()` reads with SheetJS

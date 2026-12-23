@@ -396,6 +396,62 @@ tbody tr:hover { background: var(--surface2); }
   align-items: center; justify-content: center;
 }
 #mapping-modal.open { display: flex; }
+/* 8.17.0: account-type step and recent imports */
+.acct-step { margin-top: 12px; color: var(--text); }
+.acct-step p { margin: 6px 0; color: var(--muted); }
+.acct-step-title { font-weight: 700; font-size: 14px; color: var(--text); }
+.acct-list-load { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.acct-list-load span { font-size: 12px; color: var(--muted); }
+.acct-preview { margin: 10px 0 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.acct-preview-head { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.acct-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
+.acct-preview-grid div { display: flex; flex-direction: column; min-width: 0; }
+.acct-preview-grid span { font-size: 11px; color: var(--muted); }
+.acct-preview-grid strong { font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acct-rows { max-height: 46vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.acct-group { position: sticky; top: 0; z-index: 1; padding: 6px 12px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--surface2); border-bottom: 1px solid var(--border); }
+.acct-row { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.acct-row:last-child { border-bottom: 0; }
+.acct-row.unsure { background: color-mix(in srgb, var(--amber) 8%, transparent); }
+.acct-step-sub { font-weight: 700; margin-top: 12px; }
+.acct-checks { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.acct-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.acct-check > span:first-child { flex: 0 0 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; margin-top: 1px; }
+.acct-check.ok > span:first-child { background: var(--teal); }
+.acct-check.warn > span:first-child { background: var(--amber); }
+.acct-all { margin-top: 12px; }
+.acct-all > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.acct-foot { font-size: 12px; }
+.acct-name small em { font-style: normal; }
+.acct-name { display: flex; flex-direction: column; min-width: 0; }
+.acct-name span { overflow-wrap: anywhere; }
+.acct-name small { font-size: 11px; color: var(--muted); }
+.acct-row select.acct-kind { width: 100%; min-height: 36px; }
+@media (max-width: 600px) {
+  .acct-row { grid-template-columns: 1fr; gap: 6px; }
+  .acct-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.btn.btn-sm { padding: 6px 12px; font-size: 12px; }
+/* Keep Check & Import in reach while the account list scrolls */
+.mapping-actions { position: sticky; bottom: -28px; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; margin: 12px -32px -28px; padding: 12px 32px 16px; background: var(--surface); border-top: 1px solid var(--border); }
+.recent-import-row .btn { flex-shrink: 0; }
+@media (max-width: 768px) {
+  .mapping-actions { bottom: -18px; margin: 12px -16px -18px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .mapping-actions .btn { flex: 1 1 140px; }
+}
+@media (max-width: 600px) {
+  .acct-rows { max-height: 55vh; }
+  .acct-row select.acct-kind { font-size: 16px; min-height: 44px; }
+  .recent-import-row { padding: 12px 14px; align-items: flex-start; }
+}
+@media (max-width: 400px) {
+  .mapping-actions { bottom: -14px; margin: 12px -12px -14px; padding: 10px 12px 12px; }
+}
+.recent-imports { padding: 4px 0; }
+.recent-import-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--border); font-size: 13px; }
+.recent-import-row:first-child { border-top: 0; }
+.recent-import-row > div { display: flex; flex-direction: column; min-width: 0; }
+.recent-import-row span { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .modal-box {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 14px; padding: 28px 32px;
@@ -2424,7 +2480,7 @@ tbody tr:hover { background: var(--surface2); }
   <h1>P&amp;L <span>Dashboard</span></h1>
   <div class="topbar-right">
     <div id="version-checking"><span class="spin">↻</span> Checking…</div>
-    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.16.0</span>
+    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.17.0</span>
     <div class="save-status" onclick="openStoreModal()" style="cursor:pointer" title="Where your data is saved">
       <div class="save-dot" id="save-dot"></div>
       <span id="save-label">All saved</span>
@@ -2831,6 +2887,11 @@ tbody tr:hover { background: var(--surface2); }
         <div class="upload-sub">Or click to browse — takes .csv, .xlsx and .xls files from QuickBooks, bank statements, Shopify and any other source</div>
         <button class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('file-input').click()">Choose File</button>
         <input type="file" id="file-input" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel" onchange="handleFileSelect(event)">
+      </div>
+
+      <div class="table-card" id="recent-imports-card" style="display:none">
+        <div class="table-header"><h3>Recent Imports</h3></div>
+        <div id="recent-imports-list" class="recent-imports"></div>
       </div>
 
       <div class="table-card">
@@ -3668,7 +3729,7 @@ tbody tr:hover { background: var(--surface2); }
       </div>
     </div>
     <div id="import-check" style="display:none;margin-top:14px;padding:14px;background:var(--surface2);border:1px solid var(--amber);border-radius:8px;font-size:13px;line-height:1.5"></div>
-    <div style="display:flex;gap:10px;margin-top:12px">
+    <div class="mapping-actions">
       <button class="btn btn-primary" id="apply-mapping-btn" onclick="applyMapping()">✓ Check &amp; Import</button>
       <button class="btn btn-outline" onclick="closeMapping()">Cancel</button>
     </div>
@@ -3796,7 +3857,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.16.0';
+const APP_VERSION       = '8.17.0';
 try{ const _vb=document.getElementById('version-badge'); if(_vb) _vb.textContent='v'+APP_VERSION; }catch(e){}
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -4495,6 +4556,7 @@ function setUserStorageKeys(email) {
   CATEGORIES_KEY       = 'pl_categories_v1' + s;
   CATEGORY_TYPES_KEY   = 'pl_category_types_v1' + s;
   CATEGORY_SECTIONS_KEY = 'pl_category_sections_v1' + s;
+  ACCOUNT_KINDS_KEY    = 'pl_account_kinds_v1' + s;
   GSHEETS_AUTOSYNC_KEY = 'pl_gsheets_autosync_v1' + s;
   INDUSTRY_PICKED_KEY  = 'pl_industry_picked' + s;
   FS_HANDLE_KEY        = 'pl_fs_handle_name' + s;
@@ -4587,6 +4649,7 @@ function csvCell(v){return '"'+csvSanitize(v).replace(/"/g,'""')+'"';}
 let CATEGORIES_KEY = 'pl_categories_v1';
 let CATEGORY_TYPES_KEY = 'pl_category_types_v1';
 let CATEGORY_SECTIONS_KEY = 'pl_category_sections_v1';
+let ACCOUNT_KINDS_KEY = 'pl_account_kinds_v1';
 const DEFAULT_CATEGORIES = [
   'Product Sales','Service Revenue','Consulting / Retainers','Online / Digital Sales',
   'Subscription Income','Other Revenue',
@@ -5066,6 +5129,21 @@ function dbDelete(id) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).delete(id).onsuccess = () => { recordTombstone(id); resolve(); };
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+
+// Deletes many rows in one transaction and records their tombstones once
+// (recordTombstone per row re-reads localStorage, too slow for 10k+ rows).
+function dbBulkDelete(ids) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    ids.forEach(id => store.delete(id));
+    tx.oncomplete = () => {
+      if (!_applyingRemote) { const t = loadTombstones(), now = new Date().toISOString(); ids.forEach(id => { t[String(id)] = now; }); saveTombstones(t); markDataDirty(); }
+      resolve(ids.length);
+    };
     tx.onerror = e => reject(e.target.error);
   });
 }
@@ -6264,6 +6342,7 @@ function showView(viewId) {
   if (viewId==='reports-view')      renderReportsView();
   if (viewId==='review-categories-view') renderReviewCategoriesView();
   if (viewId==='add-view')          { renderRecentEntries(); updateCatDatalist(); updateSourceDatalist(); }
+  if (viewId==='upload-view')       renderRecentImports();
   if (viewId==='backup-view')       { renderSnapshotList(); renderGSheetsPanel(); refreshStorageHealth(); }
   if (viewId==='settings-view')     loadSettingsForm();
 }
@@ -7044,6 +7123,124 @@ const NONOP_INCOME_RE = /grant|\bppp\b|\beidl\b|\bertc\b|employee retention|forg
 const NONOP_EXPENSE_RE = /reconciliation discrep|loss on|other expense|penalt/i;
 // Names that are often, but not always, cost of goods. Offered unticked.
 const MAYBE_COGS_RE = /inventor|shipping|freight|purchases|materials|packaging|royalt|franchise fee|merchandise/i;
+// ── Account types for journals with no Account Type column (8.17.0) ──
+// A QuickBooks Journal lists both sides of every entry (the bank or card and
+// the income/expense account). Without account types every side would count,
+// which forces revenue = expenses. The import check asks for each account's
+// kind, pre-filled from the user's saved answers, a loaded QuickBooks Account
+// List, or a guess from the name and how the account is used in the file.
+const ACCT_KINDS=[['income','Income'],['cogs','Cost of goods'],['expense','Expense'],['other_income','Other income'],['other_expense','Other expense'],['skip','Leave out: bank, card, loan, equity']];
+const BALANCE_SHEET_NAME_RE=/accum|^goodwill$|accrued|accumulated|\bdeprec(?!iation expense)|leasehold|^equipment$|^van$|^vehicles?$|furniture|^franchise fee$|^inventory$|inventory asset|undeposited|receivable|payable|\bloans?\b|due (to|from)|escrow|\bequity\b|retained earnings|\btips? (collected|payable|owed)\b|owner'?s? (investment|draw|equity|contribution)|distributions?|shareholder|partner'?s? (capital|draw)|opening balance|uncategorized asset|credit card(?! (processing|fees?|charges))|\b(amex|american express|mastercard|capital one|barclays?)\b|\bink\b|^ap\b|\bap[\s_-]|\(\w*\d{4}\)|checking|savings|petty cash|clearing|suspense|payroll liabilit|prepaid|security deposit|\bcash on hand\b/i;
+const STRONG_OTHER_INCOME_RE=/forgiv|\bgrants?\b|gain on|interest income|insurance proceeds|dividend/i;
+const INCOME_NAME_RE=/income|revenue|\bsales\b(?!.*tax)|tips? collected/i;
+const EXPENSE_NAME_RE=/expense|fees?\b|charges|cost|wages|salar|payroll|rent|lease|utilit|insurance|licens|permit|supplies|software|maintenance|repairs|fuel|meals|travel|advertis|marketing|contractor|services|benefits|contributions|shipping|postage|telephone|internet|wireless/i;
+function loadAccountKinds(){ try { return JSON.parse(localStorage.getItem(ACCOUNT_KINDS_KEY)) || {}; } catch(_) { return {}; } }
+function saveAccountKinds(map){ try { localStorage.setItem(ACCOUNT_KINDS_KEY, JSON.stringify(map)); } catch(_) {} }
+function acctKindFromTypeText(raw){
+  const at=_acctTypeInfo(raw); if(!at) return null;
+  if(at.skip) return 'skip';
+  if(at.type==='revenue') return at.section==='other_income'?'other_income':'income';
+  return at.section==='cogs'?'cogs':at.section==='other_expense'?'other_expense':'expense';
+}
+function guessAccountKind(name, st){
+  // Returns {kind, sure}. "sure" is false when only weak signals decided it;
+  // those few accounts are shown for a quick confirm.
+  const n=String(name||''), top=n.split(':')[0].trim(), leaf=n.split(':').pop().trim();
+  const r=(kind,sure)=>({kind,sure});
+  // A sub-account of a clearly named income, cost of goods or fees parent
+  // takes the parent's kind (Sales of Product Income:American Express is income).
+  if(n.includes(':') && !/accum/i.test(leaf)){
+    if(INCOME_NAME_RE.test(top) && !NONOP_INCOME_RE.test(top) && !BALANCE_SHEET_NAME_RE.test(top)) return r('income',true);
+    if(COGS_NAME_RE.test(top)) return r('cogs',true);
+    if(/^(bank )?(fees|charges|bank charges & fees)$/i.test(top)) return r('expense',true);
+  }
+  if(STRONG_OTHER_INCOME_RE.test(n)) return r('other_income',true);
+  if(/\b(fees?|charges?|processing|interchange?|interchng)\b/i.test(leaf) && !/loan fees|accum|payable|credit card(?! (processing|fees?|charges))/i.test(n) && !/^franchise fee$/i.test(n)) return r('expense',true);
+  if(BALANCE_SHEET_NAME_RE.test(n) || BALANCE_SHEET_NAME_RE.test(top)) return r('skip',true);
+  if(/\bexpenses?\b/i.test(n)) return r(NONOP_EXPENSE_RE.test(n)?'other_expense':'expense',true);
+  // Transfers, card payments and bill payments move money between balance
+  // sheet accounts only; an income or expense account never sits in them.
+  if(st && st.bsTxn>=1 && st.bsTxn>=0.1*st.lines) return r('skip',true);
+  if(NONOP_INCOME_RE.test(n)) return r('other_income',true);
+  if(NONOP_EXPENSE_RE.test(n)) return r('other_expense',true);
+  if(COGS_NAME_RE.test(n)) return r('cogs',true);
+  // The bank or card side of an entry is its first line in a QuickBooks
+  // Journal; an income or expense account rarely is.
+  if(st && st.lines>=2 && st.firstShare>=0.5) return r('skip',st.firstShare>=0.8);
+  // A card or clearing account nets to about zero once its bills are paid.
+  if(st && st.lines>=4 && Math.min(st.dr,st.cr) >= 0.98*Math.max(st.dr,st.cr)) return r('skip',false);
+  if(INCOME_NAME_RE.test(n)) return r('income', !st || st.cr>=st.dr);
+  if(MAYBE_COGS_RE.test(n)) return r('cogs',true);
+  if(EXPENSE_NAME_RE.test(n)) return r('expense', !st || st.dr>=st.cr);
+  // No name signal: an account that is mostly credited behaves like income.
+  return r(st && st.cr>st.dr ? 'income' : 'expense', false);
+}
+// Guesses for every account; a guessed expense under a parent that holds
+// cost-of-goods accounts (e.g. a Royalty account under a fees parent) becomes cost of goods too.
+function guessAccountKinds(stats){
+  // Returns {kinds, unsure}. A guessed expense under a parent that holds
+  // cost-of-goods accounts (e.g. a Royalty account under a fees parent) becomes cost of goods.
+  const kinds={}, unsure=new Set();
+  Object.keys(stats).forEach(a=>{ const g=guessAccountKind(a,stats[a]); kinds[a]=g.kind; if(!g.sure) unsure.add(a); });
+  // A sub-account follows a parent whose name settles it (Sales of Product
+  // Income:Chargebacks is income even though it is mostly debited).
+  const tops={};
+  Object.keys(kinds).forEach(a=>{ const t=a.split(':')[0].trim(); if(a.includes(':') && !unsure.has(a)) (tops[t]=tops[t]||[]).push(kinds[a]); });
+  Object.keys(kinds).forEach(a=>{ if(!unsure.has(a)) return; const t=a.split(':')[0].trim();
+    const named = INCOME_NAME_RE.test(t) && !NONOP_INCOME_RE.test(t) ? 'income' : COGS_NAME_RE.test(t) ? 'cogs' : null;
+    const kids=tops[t]||[]; const same=kids.length && kids.every(k=>k===kids[0]) ? kids[0] : null;
+    const k=named||same; if(k && k!=='skip'){ kinds[a]=k; unsure.delete(a); } });
+  // "X (Outgoing)" pairs with "X (Incoming)": same base name, same kind.
+  const base=a=>a.split(':').pop().replace(/\s*\([^)]*\)\s*/g,' ').trim().toLowerCase();
+  const sureByBase={}; Object.keys(kinds).forEach(a=>{ if(!unsure.has(a) && kinds[a]!=='skip') sureByBase[base(a)]=kinds[a]; });
+  Object.keys(kinds).forEach(a=>{ if(unsure.has(a) && sureByBase[base(a)]){ kinds[a]=sureByBase[base(a)]; unsure.delete(a); } });
+  const cogsTops=new Set(Object.keys(kinds).filter(a=>kinds[a]==='cogs' && a.includes(':')).map(a=>a.split(':')[0].trim()));
+  Object.keys(kinds).forEach(a=>{ if(kinds[a]==='expense' && a.includes(':') && cogsTops.has(a.split(':')[0].trim())) kinds[a]='cogs'; });
+  // Accounts that net to zero in every year can't move the P&L either way.
+  Object.keys(kinds).forEach(a=>{ const s=stats[a]; if(unsure.has(a) && s.byYear && Object.values(s.byYear).every(v=>Math.abs(v)<0.005)) unsure.delete(a); });
+  return {kinds, unsure};
+}
+// Per-account usage in a journal: lines, debits, credits, share of entries
+// where it is the first line, and how many other accounts it pairs with.
+function journalAccountStats(built){
+  const st={}; let group=[]; let prev=-2;
+  const BS_TXN=/transfer|credit card payment|bill payment|journal.*transfer/i;
+  const flush=()=>{ if(!group.length) return; const names=[...new Set(group.map(b=>b.catVal))];
+    group.forEach((b,i)=>{ const s=st[b.catVal]; if(i===0) s.first++; names.forEach(o=>{ if(o!==b.catVal) s._p.add(o); }); }); group=[]; };
+  built.forEach(b=>{
+    const k=b.catVal||'(no account)'; b.catVal=k;
+    if(!st[k]) st[k]={lines:0,dr:0,cr:0,first:0,bsTxn:0,byYear:{},_p:new Set()};
+    if(b.idx!==prev+1) flush(); prev=b.idx; group.push(b);
+    const s=st[k]; s.lines++; if(b.raw>0) s.dr+=b.raw; else s.cr-=b.raw;
+    if(BS_TXN.test(b.typeRaw||'')) s.bsTxn++;
+    const y=b.parsed?b.parsed.getFullYear():0; s.byYear[y]=(s.byYear[y]||0)+b.raw;
+  });
+  flush();
+  Object.values(st).forEach(s=>{ s.partners=s._p.size; s.firstShare=s.lines?s.first/s.lines:0; delete s._p; });
+  return st;
+}
+// Rows of a QuickBooks Account List export (Reports > Account List): finds
+// the account-name and type columns and returns {fullName: kind}.
+function accountListKinds(rows){
+  let hi=-1, nameCol=-1, typeCol=-1; const out={kinds:{},coarse:false};
+  for(let i=0;i<Math.min(rows.length,30) && hi<0;i++){
+    const r=rows[i].map(c=>String(c||'').trim().toLowerCase());
+    let t=r.findIndex(c=>c==='type'||c==='account type'), coarse=false;
+    if(t<0){ t=r.findIndex(c=>c==='account class'||c==='class'||c==='classification'); coarse=t>=0; }
+    const nm=r.findIndex(c=>c==='account'||c==='full name'||c==='account name'||c==='name');
+    if(t>=0 && nm>=0){ hi=i; nameCol=nm; typeCol=t; out.coarse=coarse; }
+  }
+  if(hi<0) return null;
+  // A class column (Asset, Liability, Equity, Revenue, Expense) settles
+  // P&L vs leave-out but not cost of goods or other income, so the caller
+  // keeps its finer guess when the class agrees with it.
+  for(let i=hi+1;i<rows.length;i++){
+    const nm=String(rows[i][nameCol]||'').trim(), ty=String(rows[i][typeCol]||'').trim();
+    if(!nm || !ty || out.kinds[nm]) continue;
+    const k=acctKindFromTypeText(ty); if(k) out.kinds[nm]=k;
+  }
+  return out;
+}
 function loadCategorySections(){ try { return JSON.parse(localStorage.getItem(CATEGORY_SECTIONS_KEY)) || {}; } catch(_) { return {}; } }
 function saveCategorySections(map){ localStorage.setItem(CATEGORY_SECTIONS_KEY, JSON.stringify(map)); markMetaChanged(); }
 function categorySection(cat, type, secMap){
@@ -8217,6 +8414,37 @@ function parseCSVFile(file){
   reader.readAsText(file);
 }
 
+// ── Recent imports (8.17.0): each import shares an importBatch id, so a
+// wrong import can be removed without clearing the rest of the data.
+async function renderRecentImports(){
+  const card=document.getElementById('recent-imports-card'), list=document.getElementById('recent-imports-list');
+  if(!card||!list) return;
+  let all=[]; try{ all=await dbGetAll(); }catch(e){ return; }
+  const b=new Map();
+  all.forEach(t=>{ if(!t.importBatch) return; let g=b.get(t.importBatch); if(!g){ g={id:t.importBatch,n:0,rev:0,exp:0,min:'',max:''}; b.set(t.importBatch,g); }
+    g.n++; if(t.type==='revenue') g.rev+=+t.amount||0; else if(t.type==='expense') g.exp+=+t.amount||0;
+    if(t.date){ if(!g.min||t.date<g.min) g.min=t.date; if(!g.max||t.date>g.max) g.max=t.date; } });
+  const batches=[...b.values()].sort((x,y)=>y.id.localeCompare(x.id)).slice(0,8);
+  if(!batches.length){ card.style.display='none'; return; }
+  card.style.display='';
+  list.innerHTML=batches.map(g=>{
+    const ts=+g.id.replace(/^imp_/,''); const when=isNaN(ts)?'':new Date(ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    return `<div class="recent-import-row"><div><strong>${when||'Import'}</strong><span>${g.n.toLocaleString()} entries · ${escapeHtml(g.min)} to ${escapeHtml(g.max)} · revenue ${fmt(g.rev)}, expenses ${fmt(g.exp)}</span></div>
+      <button class="btn btn-outline btn-sm" onclick="removeImportBatch('${escapeHtml(g.id)}')">Remove</button></div>`;
+  }).join('');
+}
+async function removeImportBatch(batchId){
+  const all=await dbGetAll(); const ids=all.filter(t=>t.importBatch===batchId).map(t=>t.id);
+  if(!ids.length) return;
+  if(!confirm(`Remove the ${ids.length.toLocaleString()} entries from this import? Entries you added another way stay.`)) return;
+  try{
+    await dbBulkDelete(ids);
+    scheduleSnapshot();
+    toast(`Removed ${ids.length.toLocaleString()} entries from that import`,'success');
+    renderRecentImports(); updateReviewCategoryBadge();
+  }catch(e){ toast('Could not remove that import: '+e.message,'error'); }
+}
+
 function finishCsvImport(rows){
   if(!rows||rows.length<2){toast('File empty or invalid','error');return;}
   parsedCSV=rows;openMappingModal();
@@ -8579,7 +8807,7 @@ async function applyMapping(){
     const parsed=_parseImportDate(dateVal,dateFmt);
     if(!parsed){ stats.badDates++; if(badDateSamples.length<3) badDateSamples.push(String(dateVal)); }
     if(catVal && section!==null && section!==undefined) acctSections[catVal]=section;
-    built.push({idx,row,parsed,dateVal,type,signed,raw:amount,labelled,drcr,catVal,descVal,srcVal:(mapping.source!==null?String(cell('source')||'').trim():'')||globalSourceName});
+    built.push({idx,row,parsed,dateVal,typeRaw:String(typeRaw||''),type,signed,raw:amount,labelled,drcr,catVal,descVal,srcVal:(mapping.source!==null?String(cell('source')||'').trim():'')||globalSourceName});
   });
 
   // Category suggestions (never applied without the user's tick)
@@ -8599,10 +8827,112 @@ async function applyMapping(){
   built.forEach(b=>{ const k=`${b.parsed?localISODate(b.parsed):b.dateVal}|${Math.abs(b.signed).toFixed(2)}|${b.descVal.trim().toLowerCase()}|${b.type}`; if(seen.has(k)) repeats++; else seen.set(k,1); });
 
   const journalNoType = dc && mapping.accttype===null;
-  _importCheck={built,stats,importSource,globalSourceName,existing,cogsSuggest,maybeCogsSuggest,otherIncSuggest,otherExpSuggest,fromAcct,repeats,journalNoType};
+  let acctStats=null, acctKinds=null, acctFrom=null;
+  if(journalNoType){
+    acctStats=journalAccountStats(built);
+    const saved=loadAccountKinds(); acctKinds={}; acctFrom={};
+    Object.keys(acctStats).forEach(a=>{
+      if(saved[a]){ acctKinds[a]=saved[a]; acctFrom[a]='saved'; }
+      else acctFrom[a]='guess';
+    });
+    const g=guessAccountKinds(acctStats);
+    Object.keys(acctStats).forEach(a=>{ if(acctFrom[a]==='guess'){ acctKinds[a]=g.kinds[a]; if(g.unsure.has(a)) acctFrom[a]='unsure'; } });
+  }
+  _importCheck={built,stats,importSource,globalSourceName,existing,
+    cogsSuggest:journalNoType?[]:cogsSuggest, maybeCogsSuggest:journalNoType?[]:maybeCogsSuggest,
+    otherIncSuggest:journalNoType?[]:otherIncSuggest, otherExpSuggest:journalNoType?[]:otherExpSuggest,
+    fromAcct,repeats,journalNoType,acctStats,acctKinds,acctFrom};
   const issues = journalNoType || stats.negLabelled || cogsSuggest.length || maybeCogsSuggest.length || otherIncSuggest.length || otherExpSuggest.length || fromAcct.length || stats.badDates || repeats || stats.balanceSheet || stats.unparseable;
   if(!issues) return finishImportFromCheck();
   renderImportCheck(negSamples,badDateSamples);
+}
+
+function renderAccountKindStep(){
+  const c=_importCheck, st=c.acctStats, names=Object.keys(st).sort((a,b)=>a.localeCompare(b));
+  const opts=sel=>ACCT_KINDS.map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join('');
+  const tag=a=>({saved:'your earlier choice',list:'account list',unsure:'please check',guess:'checked automatically','mine':'your choice'})[c.acctFrom[a]]||'';
+  const row=a=>`<div class="acct-row${c.acctFrom[a]==='unsure'?' unsure':''}"><div class="acct-name"><span>${escapeHtml(a)}</span><small>${st[a].lines.toLocaleString()} line${st[a].lines===1?'':'s'} · <em data-tag>${tag(a)}</em></small></div>
+      <select class="map-select acct-kind" data-acct="${escapeHtml(a)}" onchange="onAccountKindChange(this)">${opts(c.acctKinds[a])}</select></div>`;
+  const unsure=names.filter(a=>c.acctFrom[a]==='unsure');
+  const onPL=names.filter(a=>c.acctKinds[a]!=='skip').length;
+  return `<div class="acct-step">
+    <div class="acct-step-title">QuickBooks journal: accounts sorted automatically</div>
+    <p>This file lists both sides of every entry, like the card and the fuel it paid for, and has no Account Type column. I sorted its ${names.length} accounts from their names and how each one is used: <strong>${onPL} go on the P&amp;L</strong> and <strong>${names.length-onPL} are left out</strong> as bank, card, loan or equity accounts.</p>
+    <div id="acct-checks" class="acct-checks"></div>
+    <div id="acct-preview" class="acct-preview"></div>
+    ${unsure.length?`<div class="acct-confirm"><div class="acct-step-sub">${unsure.length} account${unsure.length===1?' needs':'s need'} a quick look</div><p>The file doesn't show their type clearly. Keep the suggestion or pick another.</p><div class="acct-rows">${unsure.map(row).join('')}</div></div>`:''}
+    <details class="acct-all"><summary>See or change all ${names.length} accounts</summary>
+      <div class="acct-list-load">
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('acct-list-input').click()">Load QuickBooks Account List</button>
+        <input type="file" id="acct-list-input" accept=".csv,.txt,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleAccountListFile(event)">
+        <span id="acct-list-status">Optional. Sets each type straight from QuickBooks (Reports, Account List, Export to Excel).</span>
+      </div>
+      <div class="acct-rows">${names.filter(a=>c.acctFrom[a]!=='unsure').map(row).join('')}</div>
+    </details>
+    <p class="acct-foot">Your choices are remembered for your next import.</p>
+  </div>`;
+}
+function onAccountKindChange(sel){
+  const c=_importCheck; if(!c||!c.acctKinds) return;
+  const a=sel.dataset.acct; c.acctKinds[a]=sel.value; c.acctFrom[a]='mine';
+  document.querySelectorAll('#import-check select.acct-kind').forEach(o=>{ if(o.dataset.acct===a){ o.value=sel.value; const t=o.closest('.acct-row').querySelector('[data-tag]'); if(t) t.textContent='your choice'; o.closest('.acct-row').classList.remove('unsure'); } });
+  updateAccountKindPreview();
+}
+function accountKindTotals(c, year){
+  const t={income:0,cogs:0,expense:0,other_income:0,other_expense:0,skip:0};
+  c.built.forEach(b=>{ if(year && (!b.parsed || b.parsed.getFullYear()!==year)) return; const k=c.acctKinds[b.catVal]||'skip'; t[k]+=(k==='income'||k==='other_income')?-b.raw:b.raw; });
+  t.net=t.income-t.cogs-t.expense+t.other_income-t.other_expense;
+  return t;
+}
+function updateAccountKindPreview(){
+  const c=_importCheck, el=document.getElementById('acct-preview'); if(!c||!el) return;
+  const years=[...new Set(c.built.filter(b=>b.parsed).map(b=>b.parsed.getFullYear()))].sort((a,b)=>b-a);
+  const y=years[0]; const t=accountKindTotals(c,y);
+  const cell=(l,v)=>`<div><span>${l}</span><strong>${fmt(v)}</strong></div>`;
+  el.innerHTML=`<div class="acct-preview-head">${y||'All years'} with these accounts</div><div class="acct-preview-grid">${cell('Income',t.income)}${cell('Cost of goods',t.cogs)}${cell('Expenses',t.expense)}${cell('Other income',t.other_income)}${cell('Other expenses',t.other_expense)}${cell('Net profit',t.net)}</div>`;
+  const ck=document.getElementById('acct-checks'); if(ck) ck.innerHTML=journalChecks(c).map(x=>`<div class="acct-check ${x.ok?'ok':'warn'}"><span>${x.ok?'✓':'!'}</span><span>${x.text}</span></div>`).join('');
+}
+// Data checks on a journal after its accounts are sorted: the file balances,
+// revenue no longer mirrors expenses month by month, and the margin is plausible.
+function journalChecks(c){
+  const out=[]; let dr=0, cr=0;
+  c.built.forEach(b=>{ if(b.raw>0) dr+=b.raw; else cr-=b.raw; });
+  const bal=Math.abs(dr-cr)<0.01*Math.max(1,c.built.length/1000);
+  out.push({ok:bal,text:bal?`The file balances: debits and credits both total ${fmt(dr)}.`:`Debits (${fmt(dr)}) and credits (${fmt(cr)}) don't match, so the export may be cut off. Check that the whole date range was exported.`});
+  const months={};
+  c.built.forEach(b=>{ if(!b.parsed) return; const k=c.acctKinds[b.catVal]||'skip'; if(k==='skip') return; const m=b.parsed.getFullYear()*12+b.parsed.getMonth(); const o=months[m]||(months[m]={rev:0,exp:0}); if(k==='income'||k==='other_income') o.rev-=b.raw; else o.exp+=b.raw; });
+  const ms=Object.values(months).filter(o=>o.rev||o.exp); const mirror=ms.filter(o=>Math.abs(o.rev-o.exp)<=0.005*Math.max(Math.abs(o.rev),Math.abs(o.exp),1)).length;
+  const mirrored=ms.length>=3 && mirror>=0.5*ms.length;
+  out.push({ok:!mirrored,text:mirrored?`Revenue equals expenses in ${mirror} of ${ms.length} months, so a bank or card account is still on the P&L. Check the accounts below.`:`Revenue and expenses move independently (${ms.length} months checked).`});
+  const years=[...new Set(c.built.filter(b=>b.parsed).map(b=>b.parsed.getFullYear()))];
+  const odd=years.filter(y=>{ const t=accountKindTotals(c,y); const rev=t.income+t.other_income; return rev>0 && Math.abs(t.net)>rev; });
+  out.push({ok:!odd.length,text:odd.length?`Net profit is bigger than revenue in ${odd.join(', ')}. Check the accounts below.`:`Net profit stays within revenue in every year.`});
+  return out;
+}
+async function handleAccountListFile(e){
+  const file=e.target.files[0]; if(!file) return; e.target.value='';
+  let rows;
+  try{ rows = isExcelFile(file) ? await readExcelRows(file) : parseCSV(await file.text()); }
+  catch(err){ toast('Could not read that file: '+(err&&err.message||err),'error'); return; }
+  if(!rows) return;
+  const list=accountListKinds(rows);
+  const status=document.getElementById('acct-list-status');
+  if(!list || !Object.keys(list.kinds).length){ if(status) status.textContent='That file has no Account and Type columns. In QuickBooks, export Reports, Account List.'; return; }
+  const c=_importCheck; let matched=0;
+  Object.keys(c.acctKinds).forEach(a=>{
+    let k=list.kinds[a] || list.kinds[a.split(':').pop().trim()];
+    if(!k) return;
+    if(list.coarse){ const cur=c.acctKinds[a]; const inc=x=>x==='income'||x==='other_income', exp=x=>x==='cogs'||x==='expense'||x==='other_expense';
+      if((k==='income' && inc(cur)) || (k==='expense' && exp(cur))) k=cur; }
+    c.acctKinds[a]=k; c.acctFrom[a]='list'; matched++;
+  });
+  const total=Object.keys(c.acctKinds).length;
+  document.querySelectorAll('#import-check select.acct-kind').forEach(sel=>{
+    const a=sel.dataset.acct; sel.value=c.acctKinds[a];
+    const t=sel.closest('.acct-row').querySelector('[data-tag]'); if(t && c.acctFrom[a]==='list'){ t.textContent='account list'; sel.closest('.acct-row').classList.remove('unsure'); }
+  });
+  if(status) status.textContent=`Set ${matched} of ${total} accounts from your account list.${matched<total?' Check the rest below.':''}`;
+  updateAccountKindPreview();
 }
 
 function renderImportCheck(negSamples,badDateSamples){
@@ -8621,7 +8951,7 @@ function renderImportCheck(negSamples,badDateSamples){
     }).join('');
   };
   let h=`<div style="font-weight:700;margin-bottom:6px">🔎 Import check: ${c.built.length.toLocaleString()} rows ready. Nothing is saved yet, and your file is not changed.</div>`;
-  if(c.journalNoType) h+=`<div style="margin-top:10px;color:var(--amber)"><strong>This looks like a journal or general ledger with Debit and Credit columns but no Account Type column.</strong> Bank, card, loan and equity lines can't be told apart from income and expenses, so totals would be wrong. Suggested fix: add an Account Type column (from your chart of accounts) and map it, or import a file with only income and expense accounts.</div>`;
+  if(c.journalNoType) h+=renderAccountKindStep();
   if(st.negLabelled){
     const ex=negSamples.map(n=>`${escapeHtml(n.category||n.desc)} ${fmt(n.amount)}`).join('; ');
     h+=`<div style="margin-top:10px"><strong>${st.negLabelled.toLocaleString()} rows have negative amounts</strong> (total ${fmt(st.negLabelledAmt)}) under a Revenue or Expense label, such as ${ex}. In accounting exports these are refunds, credits or corrections that should reduce the line.
@@ -8638,13 +8968,15 @@ function renderImportCheck(negSamples,badDateSamples){
   if(st.unparseable) h+=`<div style="margin-top:10px">${st.unparseable} rows have no readable amount and will be skipped.</div>`;
   if(c.repeats) h+=`<div style="margin-top:10px">${c.repeats.toLocaleString()} rows repeat another row in this file (same date, amount and description). They'll be kept as separate transactions, since that is usually two real purchases.</div>`;
   el.innerHTML=h; el.style.display='block';
+  if(c.journalNoType) updateAccountKindPreview();
   document.getElementById('apply-mapping-btn').textContent='✓ Import with these choices';
   if(el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 async function finishImportFromCheck(){
   const c=_importCheck; if(!c) return;
-  if(!(await planCanAdd(c.built.filter(b=>b.parsed).length))) return;
+  const _willAdd=c.built.filter(b=>b.parsed && (!c.journalNoType || (c.acctKinds[b.catVal]||'skip')!=='skip')).length;
+  if(!(await planCanAdd(_willAdd))) return;
   const el=document.getElementById('import-check');
   const negChoice=(el.querySelector('input[name="ic-neg"]:checked')||{value:'keep'}).value;
   // Sections: from the Account Type column, plus whatever the user ticked
@@ -8653,6 +8985,25 @@ async function finishImportFromCheck(){
   // Ticked: use that section. Unticked cost-of-goods suggestion: save as
   // operating, or the name pattern would still count it as COGS.
   el.querySelectorAll('input[data-sec]').forEach(cb=>{ if(cb.checked) sec[cb.dataset.cat]=cb.dataset.sec; else if(cb.dataset.sec==='cogs') sec[cb.dataset.cat]='opex'; });
+  if(c.journalNoType && c.acctKinds){
+    // Each account's chosen kind sets the line's type, sign and P&L section;
+    // "Leave out" lines (bank, card, loan, equity) are not imported.
+    const kept=[]; let left=0;
+    c.built.forEach(b=>{
+      const k=c.acctKinds[b.catVal]||'skip';
+      if(k==='skip'){ left++; return; }
+      b.type=(k==='income'||k==='other_income')?'revenue':'expense';
+      b.signed=b.type==='revenue'?-b.raw:b.raw;
+      kept.push(b);
+    });
+    Object.entries(c.acctKinds).forEach(([a,k])=>{
+      if(k==='cogs'||k==='other_income'||k==='other_expense') sec[a]=k;
+      else if(k==='expense') sec[a]='opex';
+      else if(k==='income' && sec[a]==='other_income') delete sec[a];
+    });
+    const saved=loadAccountKinds(); Object.assign(saved,c.acctKinds); saveAccountKinds(saved);
+    c.built=kept; c.stats.balanceSheet+=left;
+  }
   saveCategorySections(sec);
   const batch='imp_'+Date.now();
   const newTxns=[]; const usedGuessedCategories=new Set(); const allCats=new Set(); let skippedDates=0;
