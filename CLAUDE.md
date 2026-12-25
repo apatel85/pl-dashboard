@@ -16,7 +16,7 @@ for the download/offline-file use case (see README.md for why both exist).
 before committing** (`cp index.html pl-dashboard-v8.html`) — they must stay
 byte-identical.
 
-- **Hosting**: GitHub Pages, served from `main`, repo `apatel85/pl-dashboard`.
+- **Hosting**: Cloudflare Pages (`apatel-pl-dashboard`, publishes from branch `live`); GitHub Pages still serves `main` while the repo is public. See workflow rule 8.
 - **Data storage**: IndexedDB in the browser (hand-rolled `dbGetAll`/
   `dbPut`/`dbBulkPut`/`dbDelete` layer, no ORM). Nothing is sent to a server
   by default.
@@ -101,6 +101,26 @@ archive/                     Old versions (v5/v6/v7) — historical, not live.
 7. Open a PR when the work is ready to review (don't push straight to
    `main`). Follow whatever the session's own instructions say about PR
    creation and attribution.
+8. **Test on the test copy before publishing.** Production is Cloudflare
+   Pages project `apatel-pl-dashboard`, built only from branch `live`
+   (https://apatel-pl-dashboard.pages.dev/pl-dashboard/). The test copy is
+   branch `staging`, built at
+   https://staging.apatel-pl-dashboard.pages.dev/pl-dashboard/ behind the
+   same Cloudflare Access login. Steps: push the PR's head with
+   `git push -f origin HEAD:staging` (throwaway pointer; one push = one
+   Cloudflare build; one version at a time, so wait if another session is
+   testing), test in the project's browser with real files and on-screen
+   checks at phone and desktop width (ask Ankit before each Access sign-in,
+   which emails him a code), and note the result in the PR. Merge and
+   `git push origin main:live` (fast-forward only) only on Ankit's word, then
+   confirm the Cloudflare check says "Deployed successfully".
+   Data: the test copy is its own browser origin, so its IndexedDB starts
+   empty and never touches live data; use a test spreadsheet for Google
+   Sheets sync, never the live one. Google sign-in on the test copy needs
+   `https://staging.apatel-pl-dashboard.pages.dev` as an authorized origin
+   on the OAuth client (Ankit's step). Supabase test data, if ever needed,
+   goes in schema `staging` of Master_Apps_DB. Cloudflare free plan: 500
+   builds a month across all projects; add no GitHub Actions for testing.
 
 ## Architecture decisions worth knowing before touching these areas
 
