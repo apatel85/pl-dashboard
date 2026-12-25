@@ -31,7 +31,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           # Optional override: Settings → Secrets and variables → Actions → Variables
-          KEEPALIVE_TABLE: ${{ vars.SUPABASE_KEEPALIVE_TABLE || 'pl_licensed_users' }}
+          KEEPALIVE_TABLE: ${{ vars.SUPABASE_KEEPALIVE_TABLE || 'pin_control' }}
         run: |
           set -euo pipefail
 

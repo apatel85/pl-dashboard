@@ -15,7 +15,8 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | `SUPABASE_URL` | `https://iknfvddnevudpjtyxkbh.supabase.co` |
 | `SUPABASE_ANON_KEY` | Your project's **anon / public** API key (Supabase → Project Settings → API → `anon` `public`). This is the same key already embedded in the client app, so it is not sensitive. |
 
-*(Optional)* If `pl_licensed_users` is not readable by the `anon` role, add a
+*(Optional)* The job reads `pin_control`, which `anon` may read (`pl_licensed_users` is
+blocked on purpose). To read another table instead, add a
 **Variable** (not a secret) named `SUPABASE_KEEPALIVE_TABLE` set to any table the
 anon role can `SELECT` from.
 
