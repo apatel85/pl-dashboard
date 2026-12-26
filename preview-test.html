@@ -343,6 +343,7 @@ body {
 .yoy-cell { padding: 12px 20px; min-width: 0; font-variant-numeric: tabular-nums; }
 .yoy-cell + .yoy-cell { border-left: 1px solid var(--border); }
 .yoy-cell span { display: block; font-size: 11px; color: var(--muted); }
+.yoy-cell em { font-style: normal; white-space: nowrap; display: inline-block; }
 .yoy-cell b { display: block; font-size: 17px; font-weight: 600; margin: 2px 0; }
 .up, .down { font-weight: 600; font-style: normal; } .up { color: var(--green); } .down { color: var(--red); }
 
@@ -389,6 +390,7 @@ body {
 @media (max-width: 640px) {
   .tiles, .yoy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .yoy-cell:nth-child(4) { border-left: 0; } .yoy-cell:nth-child(n+4) { border-top: 1px solid var(--border); }
+  .yoy-cell em { display: block; }
   .ledger-table.no-source td:nth-child(5) { display: none; }
   .ledger-table td:last-child { top: 2px !important; right: 4px !important; }
   .ledger-table .row-edit { padding: 12px; }
@@ -1211,7 +1213,6 @@ tbody tr:hover { background: var(--surface2); }
     /* Page headers stack with bigger title spacing */
     .page-header {
       flex-direction: column; align-items: stretch; gap: 12px;
-      margin-bottom: 16px;
     }
     .page-header h2 { font-size: 22px; }
     .page-actions {
@@ -7158,7 +7159,7 @@ function renderYoY(rows,years){
   const cost=p=>p.totalCogs+p.totalOpex+p.totalOtherExp;
   el.innerHTML=`<div class="yoy-head"><div>Year over year<small>${was.count?`${cur} vs ${prev}${scope}`:`No ${prev} entries to compare with ${cur}${scope}`}</small></div>${was.count?`<button onclick="openYoY(${cur})">Full comparison ›</button>`:''}</div>`
     +(was.count?[['Revenue',now.totalRev,was.totalRev,true],['Gross profit',now.grossProfit,was.grossProfit,true],['Expenses',cost(now),cost(was),false],['Net profit',now.netProfit,was.netProfit,true]]
-      .map(([l,c,p,up])=>`<div class="yoy-cell"><span>${l}</span><b>${fmt(c)}</b><span>${yoyChip(c,p,up)} from ${fmt(p)}</span></div>`).join(''):'');
+      .map(([l,c,p,up])=>`<div class="yoy-cell"><span>${l}</span><b>${fmt(c)}</b><span>${yoyChip(c,p,up)} <em>from ${fmt(p)}</em></span></div>`).join(''):'');
 }
 
 async function renderMonthlyTable() {
@@ -11702,7 +11703,7 @@ function addSignOutButton() {
 // Test copy only: made-up data, no sign-in, its own database. Not part of the app.
 (function(){
   const q=new URLSearchParams(location.search), f=q.get('frame');
-  if(f){ const [w,h]=f.split('x'); q.delete('frame'); fetch(location.pathname).then(r=>r.text()).then(t=>{ const i=document.createElement('iframe'); i.style.cssText='display:block;margin:0 auto;border:0;width:'+w+'px;height:'+h+'px'; i.srcdoc=t.replace('new URLSearchParams(location.search)',()=>'new URLSearchParams('+JSON.stringify('?'+q)+')'); document.body.replaceChildren(i); document.documentElement.style.background='#888'; }); return; }
+  if(f){ const [w,h]=f.split('x'), shots=(q.get('shots')||'').split('|'); q.delete('frame'); q.delete('shots'); fetch(location.pathname).then(r=>r.text()).then(t=>{ document.body.replaceChildren(...shots.map(x=>{ const p=new URLSearchParams(q); x.split(';').filter(Boolean).forEach(kv=>p.set(...kv.split('='))); const i=document.createElement('iframe'); i.style.cssText='margin:0 6px 0 0;border:0;flex:none;width:'+w+'px;height:'+h+'px'; i.srcdoc=t.replace('new URLSearchParams(location.search)',()=>'new URLSearchParams('+JSON.stringify('?'+p)+')'); return i; })); document.body.style.cssText='display:flex;align-items:flex-start;background:#777'; }); return; }
   document.documentElement.setAttribute('data-theme',q.get('theme')||'light');
   document.getElementById('landing-page')?.replaceChildren(); document.querySelector('#sidebar')?.setAttribute('aria-hidden','true');
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
