@@ -11750,7 +11750,7 @@ function addSignOutButton() {
     }
     const s=document.getElementById('biz-sidebar'); s.style.display='block'; document.getElementById('biz-sidebar-name').textContent='Sample Store';
     if(q.get('year')) LEDGER.revenue.year=LEDGER.expense.year=q.get('year');
-    showView((q.get('view')||'dashboard')+'-view'); await sleep(120);
+    showView((q.get('view')||'dashboard')+'-view'); for(let i=0;i<60&&(q.get('view')||'dashboard')==='dashboard'&&!charts.expPie&&!charts.expense;i++) await sleep(50); await sleep(q.get('do')||q.get('y')?500:50);
     document.querySelectorAll('.table-wrap,.donut-legend').forEach(e=>e.setAttribute('aria-hidden','true'));   // keeps page snapshots short
     const $=x=>document.querySelector(x), all=x=>[...document.querySelectorAll(x)], active='.view.active ';
     const pickMonth=()=>charts.revExp.options.onClick({},[{index:4}]);
@@ -11759,7 +11759,7 @@ function addSignOutButton() {
       undo:async()=>{all(active+'tbody input').slice(0,3).forEach(c=>c.click());await bulkDeleteSelected();$('#confirm-ok-btn').click();},
       move:async()=>{const s=$(active+'tbody select');s.value='Sales';s.dispatchEvent(new Event('change'));}, edit:async()=>$(active+'.row-edit').click(),
       tile:async()=>all(active+'.tile')[2].click(), yoy:async()=>openYoY(2025), all:async()=>{activeYears=null;refreshDashboard();}, clear:async()=>confirmClearData() }[q.get('do')]||(async()=>{}))();
-    await sleep(120); const sc=$('#main'); if(q.get('y')){ sc.scrollTo(0,+q.get('y')); window.scrollTo(0,+q.get('y')); }
+    await sleep(300); const sc=$('#main'); if(q.get('y')){ sc.scrollTo(0,+q.get('y')); window.scrollTo(0,+q.get('y')); }
   },0));
 })();
 </script>
