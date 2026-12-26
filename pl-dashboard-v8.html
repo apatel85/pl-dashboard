@@ -1909,8 +1909,8 @@ tbody tr:hover { background: var(--surface2); }
 @media (min-width: 641px) {
   #txn-table { table-layout: fixed; width: 100%; }
   #txn-table td { padding: 6px 8px !important; }
-  #txn-table th:nth-child(1), #txn-table td:nth-child(1) { width: 12%; }
-  #txn-table th:nth-child(2), #txn-table td:nth-child(2) { width: 11%; }
+  #txn-table th:nth-child(1), #txn-table td:nth-child(1) { width: 124px; }
+  #txn-table th:nth-child(2), #txn-table td:nth-child(2) { width: 118px; }
   #txn-table th:nth-child(3), #txn-table td:nth-child(3) { width: 24%; }
   #txn-table th:nth-child(4), #txn-table td:nth-child(4) { width: auto; }
   #txn-table th:nth-child(5), #txn-table td:nth-child(5) { width: 12%; }
@@ -1926,12 +1926,17 @@ tbody tr:hover { background: var(--surface2); }
   .topbar-right { flex-wrap: nowrap; }
   .topbar-right > [onclick^="export"] { display: none; }
   #main { padding: 22px 20px; }
-  .ledger-table th:nth-child(3) { width: 40%; }
+  .ledger-table th:nth-child(3) { width: 36%; }
+  .page-actions { flex-shrink: 0; }
   #txn-table :is(th,td):nth-child(1) { width: 116px; }
   #txn-table :is(th,td):nth-child(2) { width: 104px; }
   #txn-table :is(th,td):nth-child(3) { width: 34%; }
   #txn-table :is(th,td):nth-child(5) { display: none; }
   #txn-table :is(th,td):nth-child(6) { width: 118px; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  #txn-table :is(th,td):nth-child(2) { display: none; }
+  #report-output .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
 /* ══════════════════════════════════════════
@@ -3846,7 +3851,7 @@ tbody tr:hover { background: var(--surface2); }
 </div>
 
 <!-- Bulk action bar — shown when ≥1 transaction is selected -->
-<div id="bulk-action-bar" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--teal);border-radius:10px;padding:10px 16px;display:none;align-items:center;gap:12px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:calc(100vw - 24px);flex-wrap:wrap">
+<div id="bulk-action-bar" style="display:none;position:fixed;bottom:20px;left:12px;right:12px;margin:auto;width:fit-content;background:var(--surface);border:1px solid var(--teal);border-radius:10px;padding:10px 16px;display:none;align-items:center;gap:12px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:calc(100vw - 24px);flex-wrap:wrap">
   <span id="bulk-count" style="font-size:13px;font-weight:600;color:var(--text)">0 selected</span>
   <select id="bulk-category" class="page-size-select" aria-label="Change category of the selected entries" onchange="if(this.value)onCategorySelectChange(this,async v=>moveToCategory((await selectedTxns()).map(t=>t.id),v),activeLedger())"></select>
   <button class="btn btn-danger" onclick="bulkDeleteSelected()" style="font-size:12px">🗑 Delete</button>
@@ -7482,7 +7487,7 @@ async function buildTimeframeControls(){
          <option value="all">${isBS?'Latest':'All Time'}</option>
          <option value="custom">Custom Date…</option>
        </select></div>
-       <div id="rt-custom" style="display:none;gap:12px;align-items:flex-end">
+       <div id="rt-custom" style="display:none;flex-wrap:wrap;gap:12px;align-items:flex-end">
          ${isBS ? '' : `<div>${lbl('From')}<input type="date" id="rt-start"></div>`}
          <div>${lbl(isBS?'As Of':'To')}<input type="date" id="rt-end"></div>
        </div>${groupByHtml}`;
