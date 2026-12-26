@@ -11702,6 +11702,7 @@ function addSignOutButton() {
   const q=new URLSearchParams(location.search), f=q.get('frame');
   if(f){ const [w,h]=f.split('x'); q.delete('frame'); document.body.innerHTML='<iframe src="?'+q+'" style="display:block;margin:0 auto;border:0;width:'+w+'px;height:'+h+'px"></iframe>'; document.documentElement.style.background='#888'; return; }
   document.documentElement.setAttribute('data-theme',q.get('theme')||'light');
+  document.getElementById('landing-page')?.replaceChildren(); document.querySelector('#sidebar')?.setAttribute('aria-hidden','true');
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   window.addEventListener('load',()=>setTimeout(async()=>{
     ['auth-gate','landing-page','pin-screen'].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display='none';});
@@ -11720,7 +11721,7 @@ function addSignOutButton() {
     }
     const s=document.getElementById('biz-sidebar'); s.style.display='block'; document.getElementById('biz-sidebar-name').textContent='Sample Store';
     if(q.get('year')) LEDGER.revenue.year=LEDGER.expense.year=q.get('year');
-    showView((q.get('view')||'dashboard')+'-view'); await sleep(500);
+    showView((q.get('view')||'dashboard')+'-view'); await sleep(120);
     document.querySelectorAll('.table-wrap,.donut-legend').forEach(e=>e.setAttribute('aria-hidden','true'));   // keeps page snapshots short
     const $=x=>document.querySelector(x), all=x=>[...document.querySelectorAll(x)], active='.view.active ';
     const pickMonth=()=>charts.revExp.options.onClick({},[{index:4}]);
@@ -11729,8 +11730,8 @@ function addSignOutButton() {
       undo:async()=>{all(active+'tbody input').slice(0,3).forEach(c=>c.click());await bulkDeleteSelected();$('#confirm-ok-btn').click();},
       move:async()=>{const s=$(active+'tbody select');s.value='Sales';s.dispatchEvent(new Event('change'));}, edit:async()=>$(active+'.row-edit').click(),
       tile:async()=>all(active+'.tile')[2].click(), yoy:async()=>openYoY(2025), all:async()=>{activeYears=null;refreshDashboard();}, clear:async()=>confirmClearData() }[q.get('do')]||(async()=>{}))();
-    await sleep(400); const sc=$('#main'); if(q.get('y')){ sc.scrollTo(0,+q.get('y')); window.scrollTo(0,+q.get('y')); }
-  },300));
+    await sleep(120); const sc=$('#main'); if(q.get('y')){ sc.scrollTo(0,+q.get('y')); window.scrollTo(0,+q.get('y')); }
+  },0));
 })();
 </script>
 </body>
