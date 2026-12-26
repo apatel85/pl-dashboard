@@ -6725,7 +6725,7 @@ const ADD_NEW_CATEGORY_SENTINEL = '__add_new_category__';
 
 function categorySelectOptionsHTML(currentCategory, type){
   const groups = categoryGroupsForType(currentCategory, type);
-  const opt = c => `<option value="${escapeHtml(c)}" ${c===currentCategory?'selected':''}>${escapeHtml(c)}</option>`;
+  const opt = c => `<option value="${escapeHtml(c)}" ${c===currentCategory?'selected':''}>${catOption(c)}</option>`;
   let html='';
   groups.forEach(g=>{ if(g.items.length) html += `<optgroup label="${escapeHtml(g.label)}">`+g.items.map(opt).join('')+`</optgroup>`; });
   html += `<option value="${ADD_NEW_CATEGORY_SENTINEL}">+ Add new category…</option>`;
@@ -7141,7 +7141,7 @@ async function renderLedger(type){
     tbody.innerHTML=slice.map(t=>{ const a=fmtAmount(t.amount,t.type), id=escapeHtml(String(t.id)), cat=escapeHtml(t.category||'');
       return `<tr><td data-label=""><input type="checkbox" data-bulk-id="${id}" ${bulkSelection.has(String(t.id))?'checked':''} onchange="onBulkRowToggle(this)" aria-label="Select entry"></td>
         <td data-label="Date" style="white-space:nowrap">${escapeHtml(t.date||'')}</td>
-        <td data-label="Category"><select class="editable-cell" title="${cat}" data-prev="${cat}" aria-label="Category" onchange="onCategorySelectChange(this,v=>moveToCategory([${jsArg(t.id)}],v),'${type}')">${CATEGORIES.includes(t.category)?'':`<option value="${cat}">${cat}</option>`}${opts}</select></td>
+        <td data-label="Category"><select class="editable-cell" title="${cat}" data-prev="${cat}" aria-label="Category" onchange="onCategorySelectChange(this,v=>moveToCategory([${jsArg(t.id)}],v),'${type}')">${CATEGORIES.includes(t.category)?'':`<option value="${cat}">${catOption(t.category||'')}</option>`}${opts}</select></td>
         <td data-label="Description"><span class="desc" title="${escapeHtml(t.description||'')}">${escapeHtml(t.description||'—')}</span></td>
         <td data-label="Source" style="color:var(--muted)">${escapeHtml(t.source||'—')}</td>
         <td data-label="Amount" class="num ${a.cls}"><strong>${a.text}</strong></td>
@@ -8279,6 +8279,8 @@ function closeMoreDrawer() {
 function fmtShort(n){const a=Math.abs(+n||0),cur=settings.currency||'$',[v,u]=a>=999950?[a/1e6,'M']:a>=1000?[a/1e3,'K']:[a,''];const s=cur+v.toLocaleString('en-US',{maximumFractionDigits:u?1:0})+u;return n<0?`(${s})`:s;}
 // "Cost of Labor:Salaries & Wages" reads as "Salaries & Wages"; the full name stays in the tooltip.
 function catLabel(c){return escapeHtml(String(c).split(':').pop());}
+// Own name first, so a narrow dropdown shows "Online Orders (Sales of…" and not the shared parent.
+function catOption(c){const p=String(c).split(':'),own=p.pop();return escapeHtml(p.length?`${own} (${p.join(' › ')})`:own);}
 function jsArg(v){return escapeHtml(JSON.stringify(v));}
 function plural(n,one,many=one+'s'){return `${n.toLocaleString()} ${n===1?one:many}`;}
 function fmt(n){const cur=settings.currency||'$';const rounded=Math.round((+n||0)*100)/100;const s=Math.abs(rounded).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return rounded<0?`(${cur}${s})`:`${cur}${s}`;}
