@@ -339,6 +339,7 @@ body {
 .yoy-head { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; }
 .yoy-head small { font-weight: 400; color: var(--muted); margin-left: 6px; }
 .yoy-head button { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 500; color: var(--teal); cursor: pointer; white-space: nowrap; }
+.yoy-head:last-child { border-bottom: 0; }
 .yoy-cell { padding: 12px 20px; min-width: 0; font-variant-numeric: tabular-nums; }
 .yoy-cell + .yoy-cell { border-left: 1px solid var(--border); }
 .yoy-cell span { display: block; font-size: 11px; color: var(--muted); }
@@ -346,7 +347,7 @@ body {
 .up, .down { font-weight: 600; font-style: normal; } .up { color: var(--green); } .down { color: var(--red); }
 
 /* Donut with its own legend: name, amount and share on one line each */
-.donut { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: center; }
+.donut { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: start; }
 .donut-ring { position: relative; height: 190px; }
 .donut-total { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font-size: 11px; color: var(--muted); }
 .donut-total b { font-size: 18px; color: var(--text); font-weight: 600; }
@@ -362,13 +363,15 @@ body {
 @media (max-width: 520px) { .donut { grid-template-columns: minmax(0, 1fr); gap: 12px; } .donut-legend { max-height: none; } .donut-legend button { padding: 9px 6px; } }
 
 /* Revenue and Expenses: small tiles that filter the list */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 1440px) { .tiles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font: inherit; color: var(--text); text-align: left; cursor: pointer; min-width: 0; }
 .tile:hover { border-color: var(--teal); }
 .tile[aria-pressed="true"] { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
 .tile span, .tile small { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile b { display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ledger-table td { vertical-align: middle; }
+.ledger-table input[type="checkbox"] { display: block; width: 16px; height: 16px; }
 .ledger-table .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
 .ledger-table .editable-cell { width: 100%; height: 32px; padding: 4px 8px; font-size: 13px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-overflow: ellipsis; }
 .row-edit { background: none; border: 0; padding: 6px; color: var(--muted); cursor: pointer; font-size: 14px; }
@@ -2789,9 +2792,9 @@ tbody tr:hover { background: var(--surface2); }
           <div class="kpi-sub" id="kpi-margin-sub">No data</div>
         </div>
         <div class="kpi-card teal">
-          <div class="kpi-label">Avg Monthly Revenue</div>
+          <div class="kpi-label">Avg per Month</div>
           <div class="kpi-value positive" id="kpi-avg-rev">—</div>
-          <div class="kpi-sub" id="kpi-avg-rev-sub">Per month with data</div>
+          <div class="kpi-sub" id="kpi-avg-rev-sub">Revenue</div>
         </div>
         <div class="kpi-card amber">
           <div class="kpi-label">Gross Profit</div>
@@ -7074,7 +7077,7 @@ function ledgerTiles(type,rows){
   const top=main.slice(0,main.length>6?5:6), rest=main.slice(top.length);
   return [{key:'',label:type==='revenue'?'Total revenue':'Total expenses',cats:main},
     ...top.map(c=>({key:c,label:catLabel(c),title:c,cats:[c]})),
-    ...(rest.length?[{key:'~rest',label:`${rest.length} smaller categories`,cats:rest}]:[]),
+    ...(rest.length?[{key:'~rest',label:`${rest.length} other categories`,cats:rest}]:[]),
     ...(other.length?[{key:'~other',label:'Other income',title:'Not part of Total Revenue: '+other.join(', '),cats:other}]:[])];
 }
 async function renderLedger(type){
@@ -7091,13 +7094,15 @@ async function renderLedger(type){
   // Next to last year: the same months, so a year still in progress compares fairly
   const months=s.year?yoyMonths(all,+s.year):null, prev=s.year?all.filter(t=>t.year===s.year-1&&inMonth(t)&&(!months||months.has(t.month))):[];
   const total=(rows,cats)=>rows.reduce((n,t)=>cats.includes(t.category||'Uncategorized')?n+(+t.amount||0):n,0);
+  $('tiles').style.setProperty('--n',tiles.length);
   $('tiles').innerHTML=tiles.map((t,i)=>{
     const v=total(period,t.cats), n=period.filter(x=>!t.key||t.cats.includes(x.category||'Uncategorized')).length;
     return `<button class="tile" aria-pressed="${t===tile}" title="${escapeHtml(t.title||t.label)}" onclick="setLedger('${type}',{tile:LEDGER.${type}.keys[${i}]})"><span>${t.label}</span><b>${fmt(v)}</b><small>${prev.length?yoyChip(v,total(prev,t.cats),type==='revenue')+` vs ${s.year-1}`:plural(n,'entry','entries')}</small></button>`;
   }).join('');
   const rows=period.filter(t=>(!tile.key||tile.cats.includes(t.category||'Uncategorized'))&&matchesSearch(t,s.q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   $('heading').textContent=tile.key?(tile.key[0]==='~'?tile.label:tile.key):'All entries';
-  $('count').textContent=`${plural(rows.length,'entry','entries')} · ${fmt(rows.reduce((n,t)=>n+(+t.amount||0),0))}`;
+  const other=tiles.find(t=>t.key==='~other'), extra=other&&!tile.key?total(rows,other.cats):0, sum=rows.reduce((n,t)=>n+(+t.amount||0),0)-extra;
+  $('count').textContent=`${plural(rows.length,'entry','entries')} · ${fmt(sum)}${extra?` plus ${fmt(extra)} other income`:''}`;
   const pages=Math.max(1,Math.ceil(rows.length/LEDGER_PAGE)); s.page=Math.min(Math.max(1,s.page),pages);
   const from=(s.page-1)*LEDGER_PAGE, slice=rows.slice(from,from+LEDGER_PAGE), tbody=$('tbody');
   $('page-info').textContent=rows.length?`Showing ${from+1}–${from+slice.length} of ${rows.length.toLocaleString()}`:'';
@@ -8039,7 +8044,7 @@ async function refreshDashboard() {
   const me=document.getElementById('kpi-margin');me.textContent=opRev>0?margin.toFixed(1)+'%':'—';me.className='kpi-value '+(margin>=0?'positive':'negative');
   document.getElementById('kpi-margin-sub').textContent=opRev>0?'Net profit ÷ revenue':'No revenue in this view';
   document.getElementById('kpi-avg-rev').textContent=fmt(avgRev);
-  document.getElementById('kpi-avg-rev-sub').textContent=`Across ${plural(revMonths,'month')} with revenue`;
+  document.getElementById('kpi-avg-rev-sub').textContent=`Revenue over ${plural(revMonths,'month')}`;
   renderYoY(activeCategoryFilter?all.filter(t=>(t.category||'Uncategorized')===activeCategoryFilter):all,years);
   updateSidebarBiz();
   // Category breakdown doughnuts use the year+month scope (not the
@@ -8284,7 +8289,7 @@ function renderDonut(type,id,txns){
   top.forEach(c=>{ if(slot[c]==null){ const n=cols.findIndex((_,i)=>!taken.has(i)); taken.add(n); slot[c]=st.slots[c]=n; } });
   const groups=[...top.map(c=>({cats:[c],color:cols[slot[c]]})),
     {label:'Other',cats:pos.slice(6),color:tc.muted},{label:'Refunds and adjustments',cats:main.filter(c=>sum[c]<=0)},{label:'Other income, not in revenue',cats:cats.filter(outside),outside:true}].filter(g=>g.cats.length);
-  const slices=groups.filter(g=>g.color), sel=activeCategoryFilter, dim=g=>sel&&!g.cats.includes(sel);
+  const slices=groups.filter(g=>g.color), sel=cats.includes(activeCategoryFilter)?activeCategoryFilter:null, dim=g=>sel&&!g.cats.includes(sel);
   charts[type+'Cat']=new Chart(document.getElementById(id),{type:'doughnut',
     data:{labels:slices.map(g=>g.label||g.cats[0]),datasets:[{data:slices.map(g=>add(g.cats)),backgroundColor:slices.map(g=>dim(g)?g.color+'33':g.color),borderWidth:2,borderColor:tc.surface,hoverBorderColor:tc.surface}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'66%',animation:false,onHover:hoverPointer,
@@ -8298,7 +8303,7 @@ function renderDonut(type,id,txns){
     const v=add(g.cats), pct=g.outside?'':fmtPctOf(v,total);
     if(!g.label) return line('',dim(g)?g.color+'33':g.color,catLabel(g.cats[0]),g.cats[0],v,pct,pick(g.cats[0]),sel===g.cats[0]);
     const open=st.open||g.cats.includes(sel);
-    return line('',g.color,`${open?'▾':'▸'} ${g.label} (${g.cats.length})`,g.label,v,pct,`toggleDonutList('${type}')`,false)
+    return line('',g.color&&dim(g)?g.color+'33':g.color,`${open?'▾':'▸'} ${g.label} (${g.cats.length})`,g.label,v,pct,`toggleDonutList('${type}')`,false)
       +(open?g.cats.map(c=>line('sub','',catLabel(c),c,sum[c],g.outside?'':fmtPctOf(sum[c],total),pick(c),sel===c)).join(''):'');
   }).join('');
 }
