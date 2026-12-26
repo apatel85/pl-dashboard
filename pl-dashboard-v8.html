@@ -939,6 +939,8 @@ tbody tr:hover { background: var(--surface2); }
 }
 .search-input:focus { border-color: var(--teal); }
 .search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap .search-input { width: 100%; }
+#reports-view .table-card :is(select, input[type="date"]) { height: 34px; padding: 6px 10px; font: 13px var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
 .search-icon {
   position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%); color: var(--muted); font-size: 13px;

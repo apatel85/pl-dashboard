@@ -939,6 +939,8 @@ tbody tr:hover { background: var(--surface2); }
 }
 .search-input:focus { border-color: var(--teal); }
 .search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap .search-input { width: 100%; }
+#reports-view .table-card :is(select, input[type="date"]) { height: 34px; padding: 6px 10px; font: 13px var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
 .search-icon {
   position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%); color: var(--muted); font-size: 13px;
@@ -11700,7 +11702,7 @@ function addSignOutButton() {
 // Test copy only: made-up data, no sign-in, its own database. Not part of the app.
 (function(){
   const q=new URLSearchParams(location.search), f=q.get('frame');
-  if(f){ const [w,h]=f.split('x'); q.delete('frame'); document.body.innerHTML='<iframe src="?'+q+'" style="display:block;margin:0 auto;border:0;width:'+w+'px;height:'+h+'px"></iframe>'; document.documentElement.style.background='#888'; return; }
+  if(f){ const [w,h]=f.split('x'); q.delete('frame'); fetch(location.pathname).then(r=>r.text()).then(t=>{ const i=document.createElement('iframe'); i.style.cssText='display:block;margin:0 auto;border:0;width:'+w+'px;height:'+h+'px'; i.srcdoc=t.replace('new URLSearchParams(location.search)',()=>'new URLSearchParams('+JSON.stringify('?'+q)+')'); document.body.replaceChildren(i); document.documentElement.style.background='#888'; }); return; }
   document.documentElement.setAttribute('data-theme',q.get('theme')||'light');
   document.getElementById('landing-page')?.replaceChildren(); document.querySelector('#sidebar')?.setAttribute('aria-hidden','true');
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
