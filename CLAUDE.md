@@ -351,6 +351,16 @@ Keep this short — a few bullets per session, newest first. Full detail
 lives in `version.json`'s `release_notes` and PR descriptions; this is just
 enough for a future session to know where to look.
 
+- **2026-12-25 (8.18.0)**: Deletes, sync, charts, category editing. Every local write goes through
+  `dbBulkPut`/`dbBulkDelete`/`dbClear`, which stamp `modifiedAt` or record a tombstone (`ALL_ROWS` = "*"
+  for Clear All) and call `markDataDirty()`; the dirty flag survives a reload (`pl_unsynced_v1`) and a
+  save only clears it when nothing changed meanwhile (`_changeSeq`). Never write to IndexedDB around
+  them. `mergeSaveFile` merges in one transaction. Deletes: `confirmDelete`/`deleteTxns` + `offerUndo`.
+  Revenue and Expenses share one screen (`LEDGER`, `renderLedger`, `ledgerTiles`, `moveToCategory`).
+  Dashboard: `renderYoY` (a running year compares the same months), `renderDonut` (top 6 + Other, HTML
+  legend, colors stick to a category). `catOption` puts a category's own name first in dropdowns. CSS:
+  `.num` right-aligns, `.table-wrap` turns into cards under 640px unless it also has `.plain` (reports),
+  641-1100px has a slim menu. Checked at 390, 820, 1080, 1480 and 1725 px, light and dark.
 - **2026-12-22 (8.17.0)**: QuickBooks Journal import. Raw Journal exports (Debit/Credit, no Account
   Type) list both sides of every entry, so 8.16.0 showed revenue = expenses and $0 net. `applyMapping()`
   now runs `journalAccountStats()` + `guessAccountKinds()` (names, parent names, transfer/card-payment
