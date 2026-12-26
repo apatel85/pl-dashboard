@@ -942,7 +942,7 @@ tbody tr:hover { background: var(--surface2); }
 .search-input:focus { border-color: var(--teal); }
 .search-wrap { position: relative; flex: 1; min-width: 180px; }
 .search-wrap .search-input { width: 100%; }
-#reports-view .table-card :is(select, input[type="date"]) { height: 34px; padding: 6px 10px; font: 13px var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
+#reports-view .table-card :is(select, input[type="date"]) { max-width: 100%; height: 34px; padding: 6px 10px; font: 13px var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
 .search-icon {
   position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%); color: var(--muted); font-size: 13px;
@@ -1916,6 +1916,22 @@ tbody tr:hover { background: var(--surface2); }
   #txn-table th:nth-child(5), #txn-table td:nth-child(5) { width: 12%; }
   #txn-table th:nth-child(6), #txn-table td:nth-child(6) { width: 11%; }
   #txn-table th:nth-child(7), #txn-table td:nth-child(7) { width: 44px; text-align: center; }
+}
+/* Tablets: slim menu with small labels, one-row top bar, tables keep readable columns */
+@media (min-width: 641px) and (max-width: 1100px) {
+  #sidebar { width: 92px; }
+  #sidebar .sidebar-section { padding: 10px 6px 4px; }
+  #sidebar .nav-item { flex-direction: column; gap: 2px; padding: 7px 2px; font-size: 10.5px; line-height: 1.2; text-align: center; }
+  #sidebar :is(.sidebar-label, .biz-info, .plan-badge) { display: none !important; }
+  .topbar-right { flex-wrap: nowrap; }
+  .topbar-right > [onclick^="export"] { display: none; }
+  #main { padding: 22px 20px; }
+  .ledger-table th:nth-child(3) { width: 40%; }
+  #txn-table :is(th,td):nth-child(1) { width: 116px; }
+  #txn-table :is(th,td):nth-child(2) { width: 104px; }
+  #txn-table :is(th,td):nth-child(3) { width: 34%; }
+  #txn-table :is(th,td):nth-child(5) { display: none; }
+  #txn-table :is(th,td):nth-child(6) { width: 118px; }
 }
 
 /* ══════════════════════════════════════════
