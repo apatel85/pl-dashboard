@@ -1,8 +1,25 @@
 {
-  "latest_version": "8.17.0",
+  "latest_version": "8.18.0",
   "minimum_version": "1.0.0",
   "download_url": "https://apatel85.github.io/pl-dashboard/",
   "release_notes": [
+    {
+      "version": "8.18.0",
+      "date": "2026-12-25",
+      "title": "Synced Deletes, Year over Year and Category Editing",
+      "summary": "Deletes now reach every device, the Dashboard compares this year with last year, and Revenue and Expense entries can change category in place.",
+      "changes": [
+        { "type": "fix", "text": "Deletes and category changes now reach your other devices, including Clear All Data, removed imports, and changes made just before you close the app or sign out." },
+        { "type": "feature", "text": "Deleting asks you to confirm, then keeps an Undo button on screen for 10 seconds." },
+        { "type": "feature", "text": "Dashboard shows this year against last year for revenue, gross profit, expenses and net profit." },
+        { "type": "feature", "text": "Change an entry's category right in the Revenue and Expenses lists, one at a time or for several entries at once." },
+        { "type": "feature", "text": "Small tiles on Revenue and Expenses show the top categories. Tap one to filter the list." },
+        { "type": "fix", "text": "Charts keep all 12 months when you pick a month or category, and donut charts list every slice with its full name, amount and share." },
+        { "type": "fix", "text": "Average per month divides by the months that have entries and leaves out other income." },
+        { "type": "fix", "text": "Text and amounts line up in every table, entry cards fit on phones, and tablets held upright get a slim menu with readable columns." },
+        { "type": "fix", "text": "Changing a date to the 1st of a month no longer moves the entry to the month before." }
+      ]
+    },
     {
       "version": "8.17.0",
       "date": "2026-12-22",

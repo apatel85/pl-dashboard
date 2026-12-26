@@ -275,7 +275,7 @@ body {
 /* ── KPI Cards ── */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
 }
 .kpi-card {
@@ -330,6 +330,72 @@ body {
 .chart-title span { font-size: 10px; color: var(--muted); font-weight: 400; }
 .chart-wrap { position: relative; height: 220px; width: 100%; min-width: 0; }
 
+/* Six dashboard tiles: 6, 3 or 2 across, never an uneven last row */
+@media (min-width: 641px) { #kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1440px) { #kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Year over year strip */
+.yoy { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.yoy-head { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+.yoy-head small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.yoy-head button { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 500; color: var(--teal); cursor: pointer; white-space: nowrap; }
+.yoy-head:last-child { border-bottom: 0; }
+.yoy-cell { padding: 12px 20px; min-width: 0; font-variant-numeric: tabular-nums; }
+.yoy-cell + .yoy-cell { border-left: 1px solid var(--border); }
+.yoy-cell span { display: block; font-size: 11px; color: var(--muted); }
+.yoy-cell em { font-style: normal; white-space: nowrap; display: inline-block; }
+.yoy-cell b { display: block; font-size: 17px; font-weight: 600; margin: 2px 0; }
+.up, .down { font-weight: 600; font-style: normal; } .up { color: var(--green); } .down { color: var(--red); }
+
+/* Donut with its own legend: name, amount and share on one line each */
+.donut { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: start; }
+.donut-ring { position: relative; height: 190px; }
+.donut-total { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font-size: 11px; color: var(--muted); }
+.donut-total b { font-size: 18px; color: var(--text); font-weight: 600; }
+.donut-legend { list-style: none; max-height: 252px; overflow-y: auto; min-width: 0; }
+.donut-legend button { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 46px; gap: 8px; align-items: center; width: 100%; padding: 5px 6px; background: none; border: 0; border-radius: 6px; font: inherit; font-size: 12px; color: var(--text); text-align: left; cursor: pointer; }
+.donut-legend button:hover, .donut-legend button[aria-pressed="true"] { background: var(--surface2); }
+.donut-legend button[aria-pressed="true"] { font-weight: 600; }
+.donut-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.donut-legend .sub { padding-left: 24px; color: var(--muted); }
+.donut-legend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut-legend :is(b, em) { font-weight: inherit; font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.donut-legend em { color: var(--muted); }
+@media (max-width: 520px) { .donut { grid-template-columns: minmax(0, 1fr); gap: 12px; } .donut-legend { max-height: none; } .donut-legend button { padding: 9px 6px; } }
+
+/* Revenue and Expenses: small tiles that filter the list */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 1440px) { .tiles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font: inherit; color: var(--text); text-align: left; cursor: pointer; min-width: 0; }
+.tile:hover { border-color: var(--teal); }
+.tile[aria-pressed="true"] { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.tile span, .tile small { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile b { display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ledger-table td { vertical-align: middle; }
+.ledger-table input[type="checkbox"] { display: block; width: 16px; height: 16px; }
+.ledger-table .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+.ledger-table .editable-cell { width: 100%; height: 32px; padding: 4px 8px; font-size: 13px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-overflow: ellipsis; }
+.row-edit { background: none; border: 0; padding: 6px; color: var(--muted); cursor: pointer; font-size: 14px; }
+.row-edit:hover { color: var(--teal); }
+@media (min-width: 641px) {
+  .ledger-table { table-layout: fixed; }
+  .ledger-table th:nth-child(1) { width: 44px; }
+  .ledger-table th:nth-child(2) { width: 106px; }
+  .ledger-table th:nth-child(3) { width: 30%; }
+  .ledger-table th:nth-child(5) { width: 130px; }
+  .ledger-table th:nth-child(6) { width: 132px; }
+  .ledger-table th:nth-child(7) { width: 48px; }
+  .ledger-table.no-source :is(th,td):nth-child(5) { display: none; }
+}
+@media (max-width: 640px) {
+  .tiles, .yoy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yoy-cell:nth-child(4) { border-left: 0; } .yoy-cell:nth-child(n+4) { border-top: 1px solid var(--border); }
+  .yoy-cell em { display: block; }
+  .ledger-table.no-source td:nth-child(5) { display: none; }
+  .ledger-table td:last-child { top: 2px !important; right: 4px !important; }
+  .ledger-table .row-edit { padding: 12px; }
+}
+
 /* Reports: category breakdown split (chart + table) collapses on narrow screens */
 @media (max-width: 760px) { .rpt-split { grid-template-columns: 1fr !important; } }
 
@@ -357,9 +423,10 @@ thead th {
   background: var(--surface2); border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
-thead th:not(:first-child) { text-align: right; }
 tbody td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
-tbody td:not(:first-child) { text-align: right; }
+/* Text reads left, numbers line up right */
+.num, #monthly-table :is(th,td):not(:first-child), #report-output :is(th,td):not(:first-child) { text-align: right; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover { background: var(--surface2); }
 .total-row td { font-weight: 600; background: var(--surface2) !important; }
@@ -874,6 +941,8 @@ tbody tr:hover { background: var(--surface2); }
 }
 .search-input:focus { border-color: var(--teal); }
 .search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap .search-input { width: 100%; }
+#reports-view .table-card :is(select, input[type="date"]) { max-width: 100%; height: 34px; padding: 6px 10px; font: 13px var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
 .search-icon {
   position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%); color: var(--muted); font-size: 13px;
@@ -1099,7 +1168,6 @@ tbody tr:hover { background: var(--surface2); }
   /* ── RESPONSIVE BASE: tablets 769–1024px ── */
   @media (max-width: 1024px) {
     #sidebar { width: 200px; }
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   }
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -1145,7 +1213,6 @@ tbody tr:hover { background: var(--surface2); }
     /* Page headers stack with bigger title spacing */
     .page-header {
       flex-direction: column; align-items: stretch; gap: 12px;
-      margin-bottom: 16px;
     }
     .page-header h2 { font-size: 22px; }
     .page-actions {
@@ -1179,7 +1246,8 @@ tbody tr:hover { background: var(--surface2); }
       max-width: 100%;
     }
     table { min-width: 520px; font-size: 12.5px; }
-    th, td { padding: 8px 10px !important; }
+    th, td:not([style*="padding"]) { padding: 8px 10px !important; }
+    .table-wrap.plain table { min-width: 0; }
     th { font-size: 9.5px !important; }
 
     /* Forms — full-width, big tap targets */
@@ -1207,8 +1275,7 @@ tbody tr:hover { background: var(--surface2); }
     .modal-box, .confirm-box, .changelog-box {
       width: 100vw !important; max-width: 100vw !important;
       max-height: calc(100vh - env(safe-area-inset-top)) !important;
-      min-height: 50vh;
-      padding: 18px 16px !important;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom)) !important;
       margin: 0 !important;
       border-radius: 14px 14px 0 0 !important;
       position: fixed !important;
@@ -1349,7 +1416,6 @@ tbody tr:hover { background: var(--surface2); }
 
   /* ── VERY SMALL: ≤400px (small phones) ── */
   @media (max-width: 400px) {
-    .kpi-grid { grid-template-columns: 1fr !important; }
     .hamburger-btn { top: 8px; left: 8px; padding: 0 !important; width: 40px; height: 40px; }
     #main-content { padding: calc(48px + env(safe-area-inset-top)) 10px 20px !important; }
     .modal-box, .confirm-box { padding: 14px 12px !important; }
@@ -1542,15 +1608,16 @@ tbody tr:hover { background: var(--surface2); }
   .page-actions .btn { flex: 1; justify-content: center; }
 
   /* Responsive table → card mode */
-  .table-wrap { overflow-x: unset; }
-  .table-wrap table,
-  .table-wrap thead,
-  .table-wrap tbody,
-  .table-wrap tr,
-  .table-wrap td,
-  .table-wrap th { display: block; }
-  .table-wrap thead { position: absolute; left: -9999px; top: -9999px; }
-  .table-wrap tr {
+  .table-wrap:not(.plain) { overflow-x: unset; }
+  .table-wrap:not(.plain) table,
+  .table-wrap:not(.plain) thead,
+  .table-wrap:not(.plain) tbody,
+  .table-wrap:not(.plain) tr,
+  .table-wrap:not(.plain) td,
+  .table-wrap:not(.plain) th { display: block; }
+  .table-wrap:not(.plain) table { min-width: 0; }
+  .table-wrap:not(.plain) thead { position: absolute; left: -9999px; top: -9999px; }
+  .table-wrap:not(.plain) tr {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -1558,9 +1625,9 @@ tbody tr:hover { background: var(--surface2); }
     margin-bottom: 6px;
     position: relative;
   }
-  .table-wrap tr:hover { border-color: var(--teal); }
+  .table-wrap:not(.plain) tr:hover { border-color: var(--teal); }
   /* Override generic `th, td { padding: 8px 10px !important }` from 768px rule */
-  .table-wrap td {
+  .table-wrap:not(.plain) td {
     border: 0 !important;
     padding: 3px 0 3px 92px !important;
     position: relative;
@@ -1570,9 +1637,9 @@ tbody tr:hover { background: var(--surface2); }
     line-height: 1.35;
     word-break: break-word;
   }
-  .table-wrap td:empty,
-  .table-wrap td[data-label=""]:has(button) { padding: 0 !important; min-height: 0; }
-  .table-wrap td::before {
+  .table-wrap:not(.plain) td:empty,
+  .table-wrap:not(.plain) td[data-label=""]:has(button) { padding: 0 !important; min-height: 0; }
+  .table-wrap:not(.plain) td::before {
     content: attr(data-label);
     position: absolute; left: 0; top: 3px;
     width: 84px;
@@ -1585,20 +1652,20 @@ tbody tr:hover { background: var(--surface2); }
     text-align: left;
   }
   /* Checkbox column: hide on mobile cards to avoid broken layout */
-  .table-wrap td:first-child:has(input[type="checkbox"]) { display: none !important; }
+  .table-wrap:not(.plain) td:first-child:has(input[type="checkbox"]) { display: none !important; }
   /* Delete / empty-label button td sits top-right, no label */
-  .table-wrap td[data-label=""]:has(button) {
+  .table-wrap:not(.plain) td[data-label=""]:has(button) {
     padding: 0 !important;
     position: absolute; top: 8px; right: 10px;
     min-height: auto;
     width: auto;
   }
-  .table-wrap td[data-label=""]::before { display: none; }
+  .table-wrap:not(.plain) td[data-label=""]::before { display: none; }
   /* Amount stands out, but compact */
-  .table-wrap td.positive-val,
-  .table-wrap td.negative-val { font-size: 14px; font-weight: 700; padding-top: 5px !important; padding-bottom: 5px !important; }
+  .table-wrap:not(.plain) td.positive-val,
+  .table-wrap:not(.plain) td.negative-val { font-size: 14px; font-weight: 700; padding-top: 5px !important; padding-bottom: 5px !important; }
   /* Editable cell inputs inside cards: don't reserve a fixed width that breaks layout */
-  .table-wrap td .editable-cell {
+  .table-wrap:not(.plain) td .editable-cell {
     width: 100% !important;
     max-width: 100% !important;
     font-size: 13px;
@@ -1805,7 +1872,7 @@ tbody tr:hover { background: var(--surface2); }
     gap: 6px !important;
   }
   #transactions-view .search-bar .page-size-select {
-    flex: 1 1 0;
+    flex: 1 1 calc(50% - 6px);
     min-width: 0;
     font-size: 12px !important;
     padding: 6px 8px !important;
@@ -1837,16 +1904,39 @@ tbody tr:hover { background: var(--surface2); }
 }
 #txn-table .editable-cell:focus { border-color: var(--teal); outline: none; }
 #txn-table th { white-space: nowrap; }
-#txn-table td { vertical-align: middle; padding: 6px 8px !important; }
+#txn-table td { vertical-align: middle; }
 /* Column proportions on desktop */
 @media (min-width: 641px) {
   #txn-table { table-layout: fixed; width: 100%; }
-  #txn-table th:nth-child(1), #txn-table td:nth-child(1) { width: 12%; }
-  #txn-table th:nth-child(2), #txn-table td:nth-child(2) { width: 11%; }
-  #txn-table th:nth-child(3), #txn-table td:nth-child(3) { width: 18%; }
-  #txn-table th:nth-child(4), #txn-table td:nth-child(4) { width: 35%; }
-  #txn-table th:nth-child(5), #txn-table td:nth-child(5) { width: 14%; text-align: right; }
-  #txn-table th:nth-child(6), #txn-table td:nth-child(6) { width: 10%; text-align: center; }
+  #txn-table td { padding: 6px 8px !important; }
+  #txn-table th:nth-child(1), #txn-table td:nth-child(1) { width: 124px; }
+  #txn-table th:nth-child(2), #txn-table td:nth-child(2) { width: 118px; }
+  #txn-table th:nth-child(3), #txn-table td:nth-child(3) { width: 24%; }
+  #txn-table th:nth-child(4), #txn-table td:nth-child(4) { width: auto; }
+  #txn-table th:nth-child(5), #txn-table td:nth-child(5) { width: 12%; }
+  #txn-table th:nth-child(6), #txn-table td:nth-child(6) { width: 11%; }
+  #txn-table th:nth-child(7), #txn-table td:nth-child(7) { width: 44px; text-align: center; }
+}
+/* Tablets: slim menu with small labels, one-row top bar, tables keep readable columns */
+@media (min-width: 641px) and (max-width: 1100px) {
+  #sidebar { width: 92px; }
+  #sidebar .sidebar-section { padding: 10px 6px 4px; }
+  #sidebar .nav-item { flex-direction: column; gap: 2px; padding: 7px 2px; font-size: 10.5px; line-height: 1.2; text-align: center; }
+  #sidebar :is(.sidebar-label, .biz-info, .plan-badge) { display: none !important; }
+  .topbar-right { flex-wrap: nowrap; }
+  .topbar-right > [onclick^="export"] { display: none; }
+  #main { padding: 22px 20px; }
+  .ledger-table th:nth-child(3) { width: 36%; }
+  .page-actions { flex-shrink: 0; }
+  #txn-table :is(th,td):nth-child(1) { width: 116px; }
+  #txn-table :is(th,td):nth-child(2) { width: 104px; }
+  #txn-table :is(th,td):nth-child(3) { width: 34%; }
+  #txn-table :is(th,td):nth-child(5) { display: none; }
+  #txn-table :is(th,td):nth-child(6) { width: 118px; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  #txn-table :is(th,td):nth-child(2) { display: none; }
+  #report-output .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
 /* ══════════════════════════════════════════
@@ -2480,7 +2570,7 @@ tbody tr:hover { background: var(--surface2); }
   <h1>P&amp;L <span>Dashboard</span></h1>
   <div class="topbar-right">
     <div id="version-checking"><span class="spin">↻</span> Checking…</div>
-    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.17.0</span>
+    <span id="version-badge" onclick="openChangelog()" title="Click to view changelog">v8.18.0</span>
     <div class="save-status" onclick="openStoreModal()" style="cursor:pointer" title="Where your data is saved">
       <div class="save-dot" id="save-dot"></div>
       <span id="save-label">All saved</span>
@@ -2728,9 +2818,9 @@ tbody tr:hover { background: var(--surface2); }
           <div class="kpi-sub" id="kpi-margin-sub">No data</div>
         </div>
         <div class="kpi-card teal">
-          <div class="kpi-label">Avg Monthly Revenue</div>
+          <div class="kpi-label">Avg per Month</div>
           <div class="kpi-value positive" id="kpi-avg-rev">—</div>
-          <div class="kpi-sub">Per month with data</div>
+          <div class="kpi-sub" id="kpi-avg-rev-sub">Revenue</div>
         </div>
         <div class="kpi-card amber">
           <div class="kpi-label">Gross Profit</div>
@@ -2738,6 +2828,9 @@ tbody tr:hover { background: var(--surface2); }
           <div class="kpi-sub" id="kpi-gross-sub">Rev minus COGS</div>
         </div>
       </div>
+
+      <!-- Year over year -->
+      <div class="yoy" id="yoy" style="display:none"></div>
 
       <!-- Charts -->
       <div class="charts-grid">
@@ -2751,79 +2844,23 @@ tbody tr:hover { background: var(--surface2); }
         </div>
         <div class="chart-card">
           <div class="chart-title">Revenue by Category <span id="chart-rev-cat-period">All time</span></div>
-          <div class="chart-wrap"><canvas id="chart-rev-cat"></canvas></div>
+          <div class="donut"><div class="donut-ring"><canvas id="chart-rev-cat"></canvas><div class="donut-total" id="chart-rev-cat-total"></div></div><ul class="donut-legend" id="chart-rev-cat-legend"></ul></div>
         </div>
         <div class="chart-card">
           <div class="chart-title">Expense Breakdown <span id="chart-exp-cat-period">All time</span></div>
-          <div class="chart-wrap"><canvas id="chart-exp-cat"></canvas></div>
+          <div class="donut"><div class="donut-ring"><canvas id="chart-exp-cat"></canvas><div class="donut-total" id="chart-exp-cat-total"></div></div><ul class="donut-legend" id="chart-exp-cat-legend"></ul></div>
         </div>
       </div>
     </div>
 
     <!-- ═══════════════ REVENUE ═══════════════ -->
-    <div id="revenue-view" class="view">
-      <div class="page-header">
-        <div class="page-title">Revenue</div>
-      </div>
-      <div class="table-card">
-        <div class="table-header" style="flex-wrap:wrap;gap:10px">
-          <h3>Revenue Entries</h3>
-          <span id="rev-count" style="font-size:12px;color:var(--muted)"></span>
-          <input type="search" id="rev-search" placeholder="🔍 Search description, category, source, amount…" oninput="onRevSearchInput()" style="flex:1;min-width:200px;max-width:360px;margin-left:auto;padding:7px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px">
-        </div>
-        <div class="table-wrap">
-          <table id="rev-table">
-            <thead><tr>
-              <th style="width:30px"><input type="checkbox" id="rev-select-all" onchange="toggleSelectAllRev(this.checked)" aria-label="Select all on page"></th>
-              <th>Date</th><th>Category</th><th>Description</th><th>Source</th><th>Amount</th><th>Month</th>
-            </tr></thead>
-            <tbody id="rev-tbody"></tbody>
-          </table>
-        </div>
-        <div id="rev-pagination" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--border);gap:10px;flex-wrap:wrap">
-          <span id="rev-page-info" style="font-size:12px;color:var(--muted)"></span>
-          <div style="display:flex;gap:6px">
-            <button class="btn btn-ghost" onclick="revPage=Math.max(1,revPage-1);renderRevTable()" style="font-size:12px;padding:4px 10px">‹ Prev</button>
-            <button class="btn btn-ghost" onclick="revPage++;renderRevTable()" style="font-size:12px;padding:4px 10px">Next ›</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════ EXPENSES ═══════════════ -->
-    <div id="expenses-view" class="view">
-      <div class="page-header">
-        <div class="page-title">Expenses</div>
-      </div>
-      <div class="table-card">
-        <div class="table-header" style="flex-wrap:wrap;gap:10px">
-          <h3>Expense Entries</h3>
-          <span id="exp-count" style="font-size:12px;color:var(--muted)"></span>
-          <input type="search" id="exp-search" placeholder="🔍 Search description, category, source, amount…" oninput="onExpSearchInput()" style="flex:1;min-width:200px;max-width:360px;margin-left:auto;padding:7px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px">
-        </div>
-        <div class="table-wrap">
-          <table id="exp-table">
-            <thead><tr>
-              <th style="width:30px"><input type="checkbox" id="exp-select-all" onchange="toggleSelectAllExp(this.checked)" aria-label="Select all on page"></th>
-              <th>Date</th><th>Category</th><th>Description</th><th>Source</th><th>Amount</th><th>Month</th>
-            </tr></thead>
-            <tbody id="exp-tbody"></tbody>
-          </table>
-        </div>
-        <div id="exp-pagination" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--border);gap:10px;flex-wrap:wrap">
-          <span id="exp-page-info" style="font-size:12px;color:var(--muted)"></span>
-          <div style="display:flex;gap:6px">
-            <button class="btn btn-ghost" onclick="expPage=Math.max(1,expPage-1);renderExpTable()" style="font-size:12px;padding:4px 10px">‹ Prev</button>
-            <button class="btn btn-ghost" onclick="expPage++;renderExpTable()" style="font-size:12px;padding:4px 10px">Next ›</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div id="revenue-view" class="view"></div>
+    <div id="expenses-view" class="view"></div>
 
     <!-- ═══════════════ MONTHLY P&L ═══════════════ -->
     <div id="monthly-view" class="view">
       <div class="page-header">
-        <div class="page-title">Monthly P&amp;L <small>Full year breakdown</small></div>
+        <div class="page-title">Monthly P&amp;L <small id="monthly-years"></small></div>
       </div>
       <div class="table-card">
         <div class="table-wrap">
@@ -3042,7 +3079,7 @@ tbody tr:hover { background: var(--surface2); }
 
         <!-- Table -->
         <div class="table-wrap">
-          <table class="txn-table">
+          <table class="txn-table" id="txn-table">
             <thead><tr>
               <th onclick="sortTxnTable('date')"    id="th-date">Date</th>
               <th onclick="sortTxnTable('type')"    id="th-type">Type</th>
@@ -3050,7 +3087,7 @@ tbody tr:hover { background: var(--surface2); }
               <th>Description</th>
               <th onclick="sortTxnTable('source')"  id="th-source">Source</th>
               <th onclick="sortTxnTable('amount')"  id="th-amount" style="text-align:right">Amount</th>
-              <th style="width:60px"></th>
+              <th></th>
             </tr></thead>
             <tbody id="txn-tbody">
               <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading…</td></tr>
@@ -3741,7 +3778,6 @@ tbody tr:hover { background: var(--surface2); }
   <div style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px;width:min(420px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div style="font-size:18px;font-weight:600;margin-bottom:16px">Edit Transaction</div>
     <form id="edit-txn-form" onsubmit="event.preventDefault();saveEditTxnModal();">
-      <input type="hidden" id="edit-txn-id">
       <label style="display:block;margin-bottom:12px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Date
         <input type="date" id="edit-txn-date" required style="display:block;width:100%;margin-top:6px;padding:10px 12px;font-size:16px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit;box-sizing:border-box">
       </label>
@@ -3815,9 +3851,10 @@ tbody tr:hover { background: var(--surface2); }
 </div>
 
 <!-- Bulk action bar — shown when ≥1 transaction is selected -->
-<div id="bulk-action-bar" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--teal);border-radius:10px;padding:10px 16px;display:none;align-items:center;gap:12px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:calc(100vw - 24px);flex-wrap:wrap">
+<div id="bulk-action-bar" style="display:none;position:fixed;bottom:20px;left:12px;right:12px;margin:auto;width:fit-content;background:var(--surface);border:1px solid var(--teal);border-radius:10px;padding:10px 16px;display:none;align-items:center;gap:12px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:calc(100vw - 24px);flex-wrap:wrap">
   <span id="bulk-count" style="font-size:13px;font-weight:600;color:var(--text)">0 selected</span>
-  <button class="btn btn-danger" onclick="bulkDeleteSelected()" style="font-size:12px">🗑 Delete selected</button>
+  <select id="bulk-category" class="page-size-select" aria-label="Change category of the selected entries" onchange="if(this.value)onCategorySelectChange(this,async v=>moveToCategory((await selectedTxns()).map(t=>t.id),v),activeLedger())"></select>
+  <button class="btn btn-danger" onclick="bulkDeleteSelected()" style="font-size:12px">🗑 Delete</button>
   <button class="btn btn-ghost" onclick="clearBulkSelection()" style="font-size:12px;color:var(--muted)">Clear</button>
 </div>
 
@@ -3857,7 +3894,7 @@ tbody tr:hover { background: var(--surface2); }
 // ═══════════════════════════════════════════════════════════════════
 
 // ── App constants ─────────────────────────────────────────────────
-const APP_VERSION       = '8.17.0';
+const APP_VERSION       = '8.18.0';
 try{ const _vb=document.getElementById('version-badge'); if(_vb) _vb.textContent='v'+APP_VERSION; }catch(e){}
 const VERSION_CHECK_URL = 'https://apatel85.github.io/pl-dashboard/version.json';
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -3889,23 +3926,34 @@ const ACTIVE_VIEW_KEY   = 'pl_active_view';   // last tab, for refresh-stays-put
 //  removed on one device doesn't come back from another.
 // ═══════════════════════════════════════════════════════════════════
 let STORE_MODE_KEY='pl_store_mode_v1', TOMBSTONES_KEY='pl_tombstones_v1', META_UPDATED_KEY='pl_meta_updated_v1',
-    DRIVE_META_KEY='pl_drive_meta_v1', DRIVE_TOKEN_KEY='pl_drive_token_v1', LOCALFILE_META_KEY='pl_localfile_meta_v1';
+    DRIVE_META_KEY='pl_drive_meta_v1', DRIVE_TOKEN_KEY='pl_drive_token_v1', LOCALFILE_META_KEY='pl_localfile_meta_v1', DIRTY_KEY='pl_unsynced_v1';
 const DEVICE_ID_KEY='pl_device_id_v1';
 const SAVE_FILE_APP='P&L Dashboard', SAVE_FILE_FORMAT=1;
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const SAVE_DEBOUNCE_MS=5000;      // save 5 s after the last change…
 const AUTOSAVE_MAX_MS=30000;      // …and never later than 30 s after the first unsaved change
 const REMOTE_CHECK_MS=60000;      // look for other devices' changes every minute
-let _dataDirty=false, _dirtySince=0, _saving=false, _saveAgain=false, _applyingRemote=false;
+let _dataDirty=false, _dirtySince=0, _changeSeq=0, _saving=false, _saveAgain=false, _applyingRemote=false;
 let _lastSavedAt=null, _storeErr='', _saveDebounce=null, _autosaveTimer=null, _remoteTimer=null;
 let driveToken=null, driveTokenExp=0, localFileHandle=null, _storeReady=false;
 
 function setStoreKeys(s){
   STORE_MODE_KEY='pl_store_mode_v1'+s; TOMBSTONES_KEY='pl_tombstones_v1'+s; META_UPDATED_KEY='pl_meta_updated_v1'+s;
-  DRIVE_META_KEY='pl_drive_meta_v1'+s; DRIVE_TOKEN_KEY='pl_drive_token_v1'+s; LOCALFILE_META_KEY='pl_localfile_meta_v1'+s;
+  DRIVE_META_KEY='pl_drive_meta_v1'+s; DRIVE_TOKEN_KEY='pl_drive_token_v1'+s; LOCALFILE_META_KEY='pl_localfile_meta_v1'+s; DIRTY_KEY='pl_unsynced_v1'+s;
 }
 function _ls(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
-function _lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+// Snapshots can fill this small storage. Sync state matters more, so old
+// snapshots make way: a delete that isn't recorded comes back from another device.
+function _lsSet(k,v){
+  const s=JSON.stringify(v);
+  for(;;){
+    try{ localStorage.setItem(k,s); return true; }catch(e){
+      const snaps=loadSnapshots(); if(!snaps.length) return false;
+      snaps.pop();
+      if(snaps.length) localStorage.setItem(SNAPSHOTS_KEY,JSON.stringify(snaps)); else localStorage.removeItem(SNAPSHOTS_KEY);
+    }
+  }
+}
 function storeMode(){ return _ls(STORE_MODE_KEY,null); }
 function canPickFolder(){ return typeof window.showSaveFilePicker==='function' && typeof window.showOpenFilePicker==='function'; }
 function deviceLabel(){
@@ -3924,17 +3972,24 @@ function dataFileName(stamp){
 }
 
 // ── Tombstones and change tracking ─────────────────────────────────
+const ALL_ROWS='*';   // one tombstone for every row up to its time (Clear All Data)
 function loadTombstones(){ return _ls(TOMBSTONES_KEY,{}) || {}; }
 function saveTombstones(t){
-  const cutoff=new Date(Date.now()-400*864e5).toISOString();   // keep ~13 months
-  const out={}; Object.entries(t).forEach(([k,v])=>{ if(v>=cutoff) out[k]=v; }); _lsSet(TOMBSTONES_KEY,out);
+  const cutoff=new Date(Date.now()-400*864e5).toISOString(), all=t[ALL_ROWS]||'';   // keep ~13 months
+  return _lsSet(TOMBSTONES_KEY,Object.fromEntries(Object.entries(t).filter(([k,v])=>v>=cutoff && (k===ALL_ROWS || v>all))));
 }
-function recordTombstone(id){ if(_applyingRemote) return; const t=loadTombstones(); t[String(id)]=new Date().toISOString(); saveTombstones(t); markDataDirty(); }
-function clearTombstone(id){ const t=loadTombstones(); if(t[String(id)]){ delete t[String(id)]; saveTombstones(t); return true; } return false; }
-function markMetaChanged(){ if(_applyingRemote || !_storeReady) return; localStorage.setItem(META_UPDATED_KEY,JSON.stringify(new Date().toISOString())); markDataDirty(); }
+function recordTombstones(ids){
+  const t=loadTombstones(), now=new Date().toISOString(); ids.forEach(id=>{ t[String(id)]=now; });
+  if(!saveTombstones(t)) toast('This browser is out of space, so this delete may not reach your other devices','error',{duration:9000});
+  markDataDirty();
+}
+function rowTime(t){ return t.modifiedAt||t.createdAt||''; }
+function isDeleted(tomb,t){ const ts=rowTime(t), id=tomb[String(t.id)], all=tomb[ALL_ROWS]; return !!((id && id>=ts) || (all && all>=ts)); }
+function markMetaChanged(){ if(_applyingRemote || !_storeReady) return; _lsSet(META_UPDATED_KEY,new Date().toISOString()); markDataDirty(); }
+// The unsynced flag is stored, so changes made just before the app closes are sent next time.
 function markDataDirty(){
-  if(_applyingRemote) return;
-  if(!_dataDirty){ _dataDirty=true; _dirtySince=Date.now(); }
+  _changeSeq++;
+  if(!_dataDirty){ _dataDirty=true; _dirtySince=Date.now(); _lsSet(DIRTY_KEY,1); }
   renderStoreStatus();
   if(!_storeReady) return;
   const m=storeMode(); if(!m || m==='browser' || m==='download') return;
@@ -3942,6 +3997,8 @@ function markDataDirty(){
   const wait=Math.max(0,Math.min(SAVE_DEBOUNCE_MS, _dirtySince+AUTOSAVE_MAX_MS-Date.now()));
   _saveDebounce=setTimeout(()=>saveNow('auto'), wait);
 }
+
+function markClean(seq){ if(seq!==_changeSeq) return; _dataDirty=false; localStorage.removeItem(DIRTY_KEY); }
 
 // ── The save file ──────────────────────────────────────────────────
 async function buildSaveFile(){
@@ -3963,34 +4020,36 @@ async function mergeSaveFile(file){
     if(file && Array.isArray(file.transactions)) file={app:SAVE_FILE_APP,format:0,transactions:file.transactions,settings:file.settings||null,tombstones:{},metaUpdatedAt:''};
     else throw new Error('This is not a P&L Dashboard data file');
   }
+  const res={added:0,updated:0,deleted:0,localAhead:false};
+  const remoteById=new Map(file.transactions.map(t=>[String(t.id),t])), remoteTomb=file.tombstones||{};
+  // One transaction, so an edit or delete made meanwhile is neither lost nor overwritten.
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,'readwrite'), store=tx.objectStore(STORE_NAME);
+    tx.oncomplete=resolve; tx.onerror=tx.onabort=()=>reject(tx.error);
+    store.getAll().onsuccess=e=>{
+      const localById=new Map(e.target.result.map(t=>[String(t.id),t])), tomb=loadTombstones();
+      for(const id in tomb) if(tomb[id]>(remoteTomb[id]||'') && tomb[id]>(remoteTomb[ALL_ROWS]||'')) res.localAhead=true;
+      for(const id in remoteTomb) if(remoteTomb[id]>(tomb[id]||'')) tomb[id]=remoteTomb[id];
+      remoteById.forEach((r,id)=>{
+        const l=localById.get(id);
+        if(isDeleted(tomb,r)){ res.localAhead=true; return; }
+        if(!l){ store.put(r); res.added++; }
+        else if(rowTime(r)>rowTime(l)){ store.put({...r,id:l.id}); res.updated++; }
+        else if(rowTime(l)>rowTime(r)) res.localAhead=true;
+      });
+      localById.forEach((l,id)=>{
+        if(isDeleted(tomb,l)){ const r=remoteById.get(id); if(!r || isDeleted(tomb,r)){ store.delete(l.id); res.deleted++; } }
+        else if(!remoteById.has(id)) res.localAhead=true;
+      });
+      saveTombstones(tomb);
+    };
+  });
   _applyingRemote=true;
   try{
-    const ts=t=>t.modifiedAt||t.createdAt||'';
-    const local=await dbGetAll();
-    const localById=new Map(local.map(t=>[String(t.id),t]));
-    const remoteById=new Map(file.transactions.map(t=>[String(t.id),t]));
-    const localTomb=loadTombstones(), remoteTomb=file.tombstones||{}, tomb={...localTomb};
-    Object.entries(remoteTomb).forEach(([id,t])=>{ if(!tomb[id]||tomb[id]<t) tomb[id]=t; });
-    const put=[], del=[]; let added=0, updated=0, localAhead=false;
-    remoteById.forEach((r,id)=>{
-      if(tomb[id] && tomb[id]>=ts(r)) return;
-      const l=localById.get(id);
-      if(!l){ put.push(r); added++; }
-      else if(ts(r)>ts(l)){ put.push(r); updated++; }
-      else if(ts(l)>ts(r)) localAhead=true;
-    });
-    localById.forEach((l,id)=>{
-      if(tomb[id] && tomb[id]>=ts(l)){ del.push(l.id); return; }
-      if(!remoteById.has(id)) localAhead=true;
-    });
-    Object.keys(localTomb).forEach(id=>{ if(!remoteTomb[id]) localAhead=true; });
-    if(put.length) await dbBulkPut(put);
-    for(const id of del){ try{ await _dbDeleteRaw(id); }catch(e){} }
-    saveTombstones(tomb);
     // Categories, P&L sections and settings: the side changed most recently wins clashes
     const lm=_ls(META_UPDATED_KEY,'')||'', rm=file.metaUpdatedAt||'';
     const remoteNewer=rm>lm;
-    if(rm!==lm && !remoteNewer) localAhead=true;
+    if(rm!==lm && !remoteNewer) res.localAhead=true;
     const pick=(a,b)=>remoteNewer?{...a,...(b||{})}:{...(b||{}),...a};
     if(file.categoryTypes) saveCategoryTypes(pick(loadCategoryTypes(),file.categoryTypes));
     if(file.categorySections) saveCategorySections(pick(loadCategorySections(),file.categorySections));
@@ -4004,17 +4063,14 @@ async function mergeSaveFile(file){
       localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
       try{ updateSidebarBiz(); }catch(e){}
     }
-    if(remoteNewer) localStorage.setItem(META_UPDATED_KEY,JSON.stringify(rm));
-    return { added, updated, deleted:del.length, localAhead };
+    if(remoteNewer) _lsSet(META_UPDATED_KEY,rm);
+    return res;
   } finally { _applyingRemote=false; }
-}
-function _dbDeleteRaw(id){
-  return new Promise((resolve,reject)=>{ const tx=db.transaction(STORE_NAME,'readwrite'); tx.objectStore(STORE_NAME).delete(id).onsuccess=()=>resolve(); tx.onerror=e=>reject(e.target.error); });
 }
 function _afterRemoteMerge(res){
   if(res.added||res.updated||res.deleted){
-    try{ refreshDashboard(); }catch(e){}
-    try{ takeSnapshot(true); }catch(e){}
+    refreshActiveView();
+    takeSnapshot(true);
   }
 }
 
@@ -4099,10 +4155,9 @@ async function syncWithDrive(forceWrite){
     if(res.localAhead) mustWrite=true;
   }
   if(mustWrite){
-    const payload=JSON.stringify(await buildSaveFile());
-    const wasDirtyAt=_dirtySince;
-    f=await driveWrite(f&&f.id, payload);
-    if(_dirtySince===wasDirtyAt) _dataDirty=false;
+    const seq=_changeSeq;
+    f=await driveWrite(f&&f.id, JSON.stringify(await buildSaveFile()));
+    markClean(seq);
   }
   _lsSet(DRIVE_META_KEY,{fileId:f.id,name:f.name,version:f.version,modifiedTime:f.modifiedTime,lastSync:new Date().toISOString()});
   return f;
@@ -4134,7 +4189,7 @@ async function attachLocalFile(h){
   if(existing){ _afterRemoteMerge(await mergeSaveFile(existing)); }
   localFileHandle=h; await saveHandle(h);
   _lsSet(STORE_MODE_KEY,'file'); _lsSet(LOCALFILE_META_KEY,{name:h.name,linkedAt:new Date().toISOString()});
-  await _writeHandle(h); _dataDirty=false; _lastSavedAt=new Date();
+  const seq=_changeSeq; await _writeHandle(h); markClean(seq); _lastSavedAt=new Date();
   const m=_ls(LOCALFILE_META_KEY,{}); m.lastSave=_lastSavedAt.toISOString(); _lsSet(LOCALFILE_META_KEY,m);
 }
 async function reopenLocalFile(fromClick){
@@ -4150,9 +4205,9 @@ async function reopenLocalFile(fromClick){
 
 // ── Download / open copies (browsers without folder access) ───────
 async function downloadDataCopy(){
-  const payload=JSON.stringify(await buildSaveFile());
+  const seq=_changeSeq, payload=JSON.stringify(await buildSaveFile());
   download(new Blob([payload],{type:'application/json'}), dataFileName(true), 'application/json');
-  _dataDirty=false; _lastSavedAt=new Date(); const m=_ls(LOCALFILE_META_KEY,{})||{}; m.lastSave=_lastSavedAt.toISOString(); _lsSet(LOCALFILE_META_KEY,m);
+  markClean(seq); _lastSavedAt=new Date(); const m=_ls(LOCALFILE_META_KEY,{})||{}; m.lastSave=_lastSavedAt.toISOString(); _lsSet(LOCALFILE_META_KEY,m);
 }
 function openDataFileFromInput(){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
@@ -4168,7 +4223,7 @@ async function saveNow(reason){
   const mode=storeMode();
   if(_saving){ _saveAgain=true; return false; }
   if(!mode){ if(reason==='manual') openStoreModal(); return false; }
-  if(mode==='browser'){ _dataDirty=false; renderStoreStatus(); if(reason==='manual') toast('Saved in this browser. To keep a copy elsewhere, choose a data location.','info',{action:{label:'Choose',onClick:openStoreModal}}); return true; }
+  if(mode==='browser'){ markClean(_changeSeq); renderStoreStatus(); if(reason==='manual') toast('Saved in this browser. To keep a copy elsewhere, choose a data location.','info',{action:{label:'Choose',onClick:openStoreModal}}); return true; }
   if(mode==='download' && reason!=='manual' && reason!=='close') return false;   // downloads only on request
   _saving=true; _storeErr=''; renderStoreStatus('saving');
   try{
@@ -4180,9 +4235,9 @@ async function saveNow(reason){
       await syncWithDrive(reason==='manual');
     } else if(mode==='file'){
       if(!localFileHandle){ const ok=await reopenLocalFile(reason==='manual'||reason==='close'); if(!ok){ _storeErr='file'; return false; } }
-      const wasDirtyAt=_dirtySince;
+      const seq=_changeSeq;
       await _writeHandle(localFileHandle);
-      if(_dirtySince===wasDirtyAt) _dataDirty=false;
+      markClean(seq);
       const m=_ls(LOCALFILE_META_KEY,{})||{}; m.lastSave=new Date().toISOString(); _lsSet(LOCALFILE_META_KEY,m);
     } else if(mode==='download'){
       await downloadDataCopy();
@@ -4269,7 +4324,7 @@ async function chooseStore(kind){
       if(canPickFolder()){ await chooseLocalFile(); toast('✓ Saving to '+localFileHandle.name+'. The app will open it next time.','success'); }
       else { _lsSet(STORE_MODE_KEY,'download'); await downloadDataCopy(); toast('✓ A dated copy was downloaded. Press Save whenever you want a new copy.','success'); }
     } else if(kind==='browser'){
-      _lsSet(STORE_MODE_KEY,'browser'); _dataDirty=false;
+      _lsSet(STORE_MODE_KEY,'browser'); markClean(_changeSeq);
       toast('Your data stays in this browser only. Clearing browser data would delete it.','info',{duration:7000});
     }
     closeStoreModal(); startStoreTimers(); renderStoreStatus();
@@ -4329,15 +4384,14 @@ async function initDataStore(){
   loadDriveToken();
   const m=storeMode();
   _storeReady=true;
-  renderStoreStatus();
-  if(m==='google'){ await storeCheckRemote(true); }
+  if(_ls(DIRTY_KEY,0)) markDataDirty(); else renderStoreStatus();
+  if(m==='google'){ stopAutoSync(); await storeCheckRemote(true); }
   else if(m==='file'){
     const ok=await reopenLocalFile(false).catch(()=>false);
     if(!ok){ _storeErr='file'; renderStoreStatus(); const meta=_ls(LOCALFILE_META_KEY,{})||{};
       toast(`Open your data file${meta.name?' "'+meta.name+'"':''} to keep saving there`,'info',{duration:20000,action:{label:'Open',onClick:async()=>{ try{ if(await reopenLocalFile(true)){ _storeErr=''; renderStoreStatus(); } }catch(e){ toast(e.message,'error'); } }}}); }
   }
   else if(!m){ setTimeout(()=>{ if(!storeMode()) openStoreModal(); }, 1500); }
-  if(_dataDirty) markDataDirty();
   startStoreTimers();
 }
 
@@ -5107,13 +5161,7 @@ function openDB() {
 }
 
 function dbPut(txn) {
-  // A record put back after a delete (undo) must outrank its tombstone.
-  if (txn && clearTombstone(txn.id)) txn.modifiedAt = new Date().toISOString();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(txn).onsuccess = e => resolve(e.target.result);
-    tx.onerror = e => reject(e.target.error);
-  });
+  return dbBulkPut([txn]);
 }
 
 function dbGet(id) {
@@ -5125,39 +5173,32 @@ function dbGet(id) {
   });
 }
 
-function dbDelete(id) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).delete(id).onsuccess = () => { recordTombstone(id); resolve(); };
-    tx.onerror = e => reject(e.target.error);
-  });
-}
+function dbDelete(id) { return dbBulkDelete([id]); }
 
-// Deletes many rows in one transaction and records their tombstones once
-// (recordTombstone per row re-reads localStorage, too slow for 10k+ rows).
 function dbBulkDelete(ids) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     const store = tx.objectStore(STORE_NAME);
     ids.forEach(id => store.delete(id));
-    tx.oncomplete = () => {
-      if (!_applyingRemote) { const t = loadTombstones(), now = new Date().toISOString(); ids.forEach(id => { t[String(id)] = now; }); saveTombstones(t); markDataDirty(); }
-      resolve(ids.length);
-    };
+    tx.oncomplete = () => { recordTombstones(ids); resolve(ids.length); };
     tx.onerror = e => reject(e.target.error);
   });
 }
 
+// Every write made on this device is stamped, so it wins over older copies and
+// earlier deletes when devices merge. (+1 ms: a restore right after a clear.)
 function dbBulkPut(txns, onProgress) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     const store = tx.objectStore(STORE_NAME);
+    const now = new Date(Date.now() + 1).toISOString();
     let done = 0;
     txns.forEach(t => {
+      t.modifiedAt = now;
       const r = store.put(t);
       r.onsuccess = () => { done++; if (onProgress && done % 100 === 0) onProgress(done/txns.length); };
     });
-    tx.oncomplete = () => resolve(done);
+    tx.oncomplete = () => { markDataDirty(); resolve(done); };
     tx.onerror    = e  => reject(e.target.error);
   });
 }
@@ -5225,7 +5266,8 @@ async function dbUpsertMerge(incoming) {
 function dbClear() {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).clear().onsuccess = () => resolve();
+    tx.objectStore(STORE_NAME).clear();
+    tx.oncomplete = () => { recordTombstones([ALL_ROWS]); resolve(); };
     tx.onerror = e => reject(e.target.error);
   });
 }
@@ -5799,7 +5841,7 @@ async function gsheetsPull() {
       'Pull from Google Sheets?',
       `This will merge ${txns.length.toLocaleString()} records from your Google Sheet into your local database. Records that match an existing transaction by ID will be updated; records that look like duplicates of a different local transaction will be flagged for your review instead of merged automatically.`,
       async () => {
-        const { applied, conflicts } = await mergeIncomingSheetRows(txns);
+        const { applied, conflicts } = await mergeIncomingSheetRows(txns, true);
         meta.lastSync = new Date().toLocaleString();
         saveGSheetsMeta(meta);
         document.getElementById('l3-status').textContent = 'Connected';
@@ -5975,8 +6017,7 @@ async function reviewLocalDuplicates(){
   if (decision === null) return; // reviewed later — left in the queue
   const toDelete = [];
   dups.forEach((d, i) => { if (!decision.has(i)) toDelete.push(d.incoming.id); });
-  for (const id of toDelete) { try { await dbDelete(id); } catch(e) {} }
-  if (toDelete.length) { scheduleSnapshot(); refreshDashboard(); }
+  if (toDelete.length) { await dbBulkDelete(toDelete); scheduleSnapshot(); refreshDashboard(); }
   pendingLocalDuplicates = [];
   updateSyncConflictUI();
   toast(`✓ Resolved ${dups.length} duplicate${dups.length===1?'':'s'}${toDelete.length?` — ${toDelete.length} removed`:''}`, 'success');
@@ -6016,16 +6057,20 @@ async function fetchIncomingSheetRows(meta){
 // Shared by both pull and push — push runs this first so two devices
 // pushing independently can't each silently clobber the other's unsynced
 // edits (a push is a full clear-and-rewrite of the sheet).
-async function mergeIncomingSheetRows(incoming){
+async function mergeIncomingSheetRows(incoming, restore){
   if (!incoming.length) return { applied: 0, conflicts: 0 };
   const local       = await dbGetAll();
   const localById   = new Map(local.map(t => [String(t.id), t]));
   const localByHash = new Map(local.map(t => [t.contentHash || txnHash(t), t]));
-  const toApply = [];
+  const toApply = [], tomb = loadTombstones(), clearedAt = Date.parse(tomb[ALL_ROWS]) || 0;
+  const SHEET_FIELDS = ['date','type','category','description','amount','month','year'];
   let newConflicts = 0;
   incoming.forEach(t => {
     const localMatch = localById.get(String(t.id));
+    // The sheet can't say when a row changed, so a row deleted here stays deleted (ids start with their creation time).
+    if (!localMatch && !restore && (tomb[t.id] || parseFloat(t.id) <= clearedAt)) return;
     if (localMatch) {
+      if (SHEET_FIELDS.every(k => String(localMatch[k] ?? '') === String(t[k] ?? ''))) return;
       toApply.push(touchTxnMeta({ ...localMatch, date:t.date, type:t.type, category:t.category, description:t.description, amount:t.amount, month:t.month, year:t.year }));
       return;
     }
@@ -6150,14 +6195,14 @@ function updateLastSyncUI() {
 
 // Debounced push — called from scheduleSnapshot so every data change triggers a sync 3s later.
 function scheduleAutoPush() {
-  if (!autoSyncEnabled) return;
+  if (!autoSyncEnabled || storeMode()==='google') return;   // Google Drive replaces the older Sheets sync
   isDirty = true;
   clearTimeout(autoPushTimer);
   autoPushTimer = setTimeout(() => { gsheetsPushSilent(); }, 3000);
 }
 
 function startAutoSync() {
-  if (!gsheetsToken || !loadGSheetsMeta().spreadsheetId) return;
+  if (!gsheetsToken || !loadGSheetsMeta().spreadsheetId || storeMode()==='google') return;
   gsheetsPullSilent();  // initial pull on enable
   clearInterval(autoPullTimer);
   // Periodic pull every 60s, only when tab visible AND no unsynced local edits.
@@ -6320,6 +6365,7 @@ function showView(viewId) {
     if (nav) nav.classList.remove('active');
   });
   document.getElementById(viewId).classList.add('active');
+  if (bulkSelection.size) clearBulkSelection();
   // Remember the tab so a browser refresh returns here instead of the overview.
   try { sessionStorage.setItem(ACTIVE_VIEW_KEY, viewId); } catch(e) {}
   const key = viewId.replace('-view','');
@@ -6411,7 +6457,7 @@ async function renderReviewCategoriesView(){
         <td data-label="Amount" class="${a.cls}" style="text-align:right;font-weight:600">${a.text}</td>
         <td data-label="Predicted Category"><select class="editable-cell review-cat-select" data-prev="${escapeHtml(t.category||'')}" onchange="onCategorySelectChange(this,()=>{},'${t.type}')">${categorySelectOptionsHTML(t.category,t.type)}</select></td>
         <td data-label="Confidence">${confidencePillHTML(t.categoryConfidence)}</td>
-        <td data-label=""><button class="btn btn-primary" style="font-size:12px;padding:5px 10px;white-space:nowrap" onclick="confirmReviewRow(${JSON.stringify(t.id)})">✓ Confirm</button></td>
+        <td data-label=""><button class="btn btn-primary" style="font-size:12px;padding:5px 10px;white-space:nowrap" onclick="confirmReviewRow(${jsArg(t.id)})">✓ Confirm</button></td>
       </tr>`;
     }).join('');
   }
@@ -6640,7 +6686,7 @@ async function renderRecentEntries() {
     <td>${escapeHtml(t.category||'—')}</td>
     <td style="color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(t.description||'—')}</td>
     <td class="${a.cls}" style="text-align:right;font-weight:600">${a.text}</td>
-    <td><button onclick="confirmDelete(${JSON.stringify(t.id)})" aria-label="Delete transaction" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">✕</button></td>
+    <td><button onclick="confirmDelete(${jsArg(t.id)})" aria-label="Delete transaction" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">✕</button></td>
   </tr>`;}).join('');
 }
 
@@ -6679,7 +6725,7 @@ const ADD_NEW_CATEGORY_SENTINEL = '__add_new_category__';
 
 function categorySelectOptionsHTML(currentCategory, type){
   const groups = categoryGroupsForType(currentCategory, type);
-  const opt = c => `<option value="${escapeHtml(c)}" ${c===currentCategory?'selected':''}>${escapeHtml(c)}</option>`;
+  const opt = c => `<option value="${escapeHtml(c)}" ${c===currentCategory?'selected':''}>${catOption(c)}</option>`;
   let html='';
   groups.forEach(g=>{ if(g.items.length) html += `<optgroup label="${escapeHtml(g.label)}">`+g.items.map(opt).join('')+`</optgroup>`; });
   html += `<option value="${ADD_NEW_CATEGORY_SENTINEL}">+ Add new category…</option>`;
@@ -6842,24 +6888,24 @@ async function renderTxnTable() {
     const isMobile = window.innerWidth <= 640;
     const typeOptionsHTML = t => TXN_TYPE_KEYS.map(k=>`<option value="${k}" ${t.type===k?'selected':''}>${escapeHtml(TXN_TYPES[k].label)}</option>`).join('');
     if (isMobile) {
-      tbody.innerHTML = rows.map(t => {const a=fmtAmount(t.amount,t.type);return `<tr onclick="openEditTxnModal(${JSON.stringify(t.id)})" style="cursor:pointer">
+      tbody.innerHTML = rows.map(t => {const a=fmtAmount(t.amount,t.type);return `<tr onclick="openEditTxnModal(${jsArg(t.id)})" style="cursor:pointer">
         <td data-label="Date">${escapeHtml(t.date||'')}</td>
         <td data-label="Type">${escapeHtml(txnTypeLabel(t.type))}</td>
         <td data-label="Category">${escapeHtml(t.category||'—')}</td>
         <td data-label="Description">${escapeHtml(t.description||'—')}</td>
         <td data-label="Source" style="color:var(--muted)">${escapeHtml(t.source||'—')}</td>
         <td data-label="Amount" class="${a.cls}" style="text-align:right;font-weight:600">${a.text}</td>
-        <td data-label=""><button onclick="event.stopPropagation();confirmDelete(${JSON.stringify(t.id)})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'" aria-label="Delete">✕</button></td>
+        <td data-label=""><button onclick="event.stopPropagation();confirmDelete(${jsArg(t.id)})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'" aria-label="Delete">✕</button></td>
       </tr>`;}).join('');
     } else {
       tbody.innerHTML = rows.map(t => {const a=fmtAmount(t.amount,t.type);return `<tr>
-        <td data-label="Date"><input class="editable-cell" value="${t.date}" onchange="inlineEdit(${JSON.stringify(t.id)},'date',this.value)"></td>
-        <td data-label="Type"><select class="editable-cell" onchange="onTxnTypeSelect(${JSON.stringify(t.id)},this)">${typeOptionsHTML(t)}</select></td>
-        <td data-label="Category"><select class="editable-cell" data-prev="${escapeHtml(t.category||'')}" onchange="onCategorySelectChange(this,v=>inlineEdit(${JSON.stringify(t.id)},'category',v),'${t.type}')">${categorySelectOptionsHTML(t.category,t.type)}</select></td>
-        <td data-label="Description"><input class="editable-cell" value="${(t.description||'').replace(/"/g,'&quot;')}" onchange="inlineEdit(${JSON.stringify(t.id)},'description',this.value)"></td>
-        <td data-label="Source"><input class="editable-cell" value="${(t.source||'').replace(/"/g,'&quot;')}" onchange="inlineEdit(${JSON.stringify(t.id)},'source',this.value)" placeholder="—"></td>
+        <td data-label="Date"><input class="editable-cell" value="${t.date}" onchange="inlineEdit(${jsArg(t.id)},'date',this.value)"></td>
+        <td data-label="Type"><select class="editable-cell" onchange="onTxnTypeSelect(${jsArg(t.id)},this)">${typeOptionsHTML(t)}</select></td>
+        <td data-label="Category"><select class="editable-cell" data-prev="${escapeHtml(t.category||'')}" onchange="onCategorySelectChange(this,v=>inlineEdit(${jsArg(t.id)},'category',v),'${t.type}')">${categorySelectOptionsHTML(t.category,t.type)}</select></td>
+        <td data-label="Description"><input class="editable-cell" value="${(t.description||'').replace(/"/g,'&quot;')}" onchange="inlineEdit(${jsArg(t.id)},'description',this.value)"></td>
+        <td data-label="Source"><input class="editable-cell" value="${(t.source||'').replace(/"/g,'&quot;')}" onchange="inlineEdit(${jsArg(t.id)},'source',this.value)" placeholder="—"></td>
         <td data-label="Amount" class="${a.cls}" style="text-align:right;font-weight:600">${a.text}</td>
-        <td data-label=""><button onclick="confirmDelete(${JSON.stringify(t.id)})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'" aria-label="Delete">✕</button></td>
+        <td data-label=""><button onclick="confirmDelete(${jsArg(t.id)})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 6px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'" aria-label="Delete">✕</button></td>
       </tr>`;}).join('');
     }
   }
@@ -6882,6 +6928,7 @@ function debouncedSearch() { clearTimeout(searchTimer); searchTimer=setTimeout((
 function clearTxnFilters() { ['txn-search','txn-type-filter','txn-month-filter','txn-year-filter','txn-source-filter'].forEach(id=>{document.getElementById(id).value='';}); txnPage=1; renderTxnTable(); }
 
 // Open Edit Transaction modal — mobile tap-to-edit
+let _editTxn = null;
 function openEditTxnModal(id) {
   if (!db) return;
   const tx = db.transaction(STORE_NAME, 'readonly');
@@ -6889,7 +6936,7 @@ function openEditTxnModal(id) {
   req.onsuccess = (e) => {
     const t = e.target.result;
     if (!t) return;
-    document.getElementById('edit-txn-id').value          = String(t.id);
+    _editTxn = t;
     document.getElementById('edit-txn-date').value        = t.date || '';
     const typeSel = document.getElementById('edit-txn-type');
     typeSel.innerHTML = TXN_TYPE_KEYS.map(k=>`<option value="${k}">${escapeHtml(TXN_TYPES[k].label)}</option>`).join('');
@@ -6918,8 +6965,7 @@ function closeEditTxnModal() {
   if (modal) modal.style.display = 'none';
 }
 async function saveEditTxnModal() {
-  const idStr = document.getElementById('edit-txn-id').value;
-  const id    = isNaN(Number(idStr)) ? idStr : Number(idStr);
+  const id    = _editTxn.id;
   const date  = document.getElementById('edit-txn-date').value;
   const type  = document.getElementById('edit-txn-type').value;
   const cat   = document.getElementById('edit-txn-category').value.trim();
@@ -6927,38 +6973,31 @@ async function saveEditTxnModal() {
   const src   = document.getElementById('edit-txn-source').value.trim();
   const amt   = parseFloat(document.getElementById('edit-txn-amount').value);
   if (!date || isNaN(amt)) { toast('Date and amount required', 'error'); return; }
-  await inlineEdit(id, 'date', date);
-  await inlineEdit(id, 'type', type);
-  await inlineEdit(id, 'category', cat);
-  await inlineEdit(id, 'description', desc);
-  await inlineEdit(id, 'source', src);
-  await inlineEdit(id, 'amount', amt);
+  await updateTxns([id], {date, type, description:desc, source:src, amount:amt, ...(cat!==_editTxn.category && {category:cat})});
   closeEditTxnModal();
-  renderTxnTable();
+  refreshActiveView();
   toast('Transaction updated', 'success');
 }
 function confirmDeleteFromModal() {
-  const idStr = document.getElementById('edit-txn-id').value;
-  const id    = isNaN(Number(idStr)) ? idStr : Number(idStr);
+  const id    = _editTxn.id;
   closeEditTxnModal();
   confirmDelete(id);
 }
 
-async function inlineEdit(id, field, value) {
-  const tx=db.transaction(STORE_NAME,'readwrite');
-  const req=tx.objectStore(STORE_NAME).get(id);
-  req.onsuccess=e=>{
-    const rec=e.target.result; if(!rec) return;
-    if(field==='amount') rec.amount=parseFloat(value)||0; else rec[field]=value;
-    if(field==='date'){const d=new Date(value);if(!isNaN(d)){rec.month=MONTHS[d.getMonth()];rec.year=d.getFullYear();}}
-    // Directly editing the category is an explicit human choice — it's final,
-    // whether or not it started life as an unconfirmed prediction.
-    if(field==='category'){ rec.categoryConfirmed=true; rec.categoryConfidence=null; rec.categorySource='manual'; }
-    touchTxnMeta(rec);
-    const putReq=tx.objectStore(STORE_NAME).put(rec);
-    putReq.onerror=ev=>{console.warn('inlineEdit put error',ev.target.error);toast('Could not save edit: '+(ev.target.error&&ev.target.error.message?ev.target.error.message:'storage error'),'error');setSaveStatus('error');};
-    tx.oncomplete=()=>{setSaveStatus('saved');scheduleSnapshot()};
-  };
+function inlineEdit(id, field, value) { return updateTxns([id], {[field]: value}); }
+// Applies the same change to each entry in one write. Picking a category is
+// the user's own choice, so it is final even if the entry began as a guess.
+function updateTxns(ids, patch) {
+  if ('amount' in patch) patch.amount = parseFloat(patch.amount)||0;
+  const d = patch.date && txnDate(patch);
+  if (d) { patch.month = MONTHS[d.getMonth()]; patch.year = d.getFullYear(); }
+  if ('category' in patch) Object.assign(patch, {categoryConfirmed:true, categoryConfidence:null, categorySource:'manual'});
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME,'readwrite'), store = tx.objectStore(STORE_NAME);
+    ids.forEach(id => { store.get(id).onsuccess = e => { const rec = e.target.result; if (rec) store.put(touchTxnMeta(Object.assign(rec, patch))); }; });
+    tx.oncomplete = () => { setSaveStatus('saved'); scheduleSnapshot(); resolve(); };
+    tx.onerror = () => { toast('Could not save edit: '+((tx.error&&tx.error.message)||'storage error'),'error'); setSaveStatus('error'); reject(tx.error); };
+  });
 }
 
 // Changing a row's Type in All Transactions saves it, then regroups that
@@ -6987,20 +7026,8 @@ function onBulkRowToggle(input){
   if (input.checked) bulkSelection.add(id); else bulkSelection.delete(id);
   updateBulkBar();
 }
-function toggleSelectAllRev(checked){
-  document.querySelectorAll('#rev-tbody input[data-bulk-id]').forEach(cb=>{
-    cb.checked = checked;
-    const id = cb.getAttribute('data-bulk-id');
-    if (checked) bulkSelection.add(id); else bulkSelection.delete(id);
-  });
-  updateBulkBar();
-}
-function toggleSelectAllExp(checked){
-  document.querySelectorAll('#exp-tbody input[data-bulk-id]').forEach(cb=>{
-    cb.checked = checked;
-    const id = cb.getAttribute('data-bulk-id');
-    if (checked) bulkSelection.add(id); else bulkSelection.delete(id);
-  });
+function toggleSelectAll(type, checked){
+  document.querySelectorAll(`#${LEDGER[type].p}-tbody input[data-bulk-id]`).forEach(cb=>{ cb.checked=checked; bulkSelection[checked?'add':'delete'](cb.dataset.bulkId); });
   updateBulkBar();
 }
 function updateBulkBar(){
@@ -7008,90 +7035,154 @@ function updateBulkBar(){
   const n = bulkSelection.size;
   if (!bar) return;
   if (n === 0) { bar.style.display = 'none'; return; }
+  if (bar.style.display !== 'flex') document.getElementById('bulk-category').innerHTML = '<option value="">Change category…</option>' + categorySelectOptionsHTML('', activeLedger());
   bar.style.display = 'flex';
   document.getElementById('bulk-count').textContent = `${n} selected`;
 }
 function clearBulkSelection(){
   bulkSelection.clear();
   document.querySelectorAll('input[data-bulk-id]').forEach(cb=>cb.checked=false);
-  const r = document.getElementById('rev-select-all'); if (r) r.checked = false;
-  const x = document.getElementById('exp-select-all'); if (x) x.checked = false;
+  document.querySelectorAll('.ledger-table thead input').forEach(cb=>cb.checked=false);
   updateBulkBar();
 }
+async function selectedTxns(){ return (await dbGetAll()).filter(t=>bulkSelection.has(String(t.id))); }
 async function bulkDeleteSelected(){
-  const ids = [...bulkSelection];
-  if (!ids.length) return;
-  try {
-    const deleted = [];
-    for (const id of ids) {
-      // dbGet expects the original id type (number or string)
-      const all = await dbGetAll();
-      const matchedId = all.find(t => String(t.id) === id)?.id;
-      if (matchedId === undefined) continue;
-      const t = await dbGet(matchedId);
-      if (t) { await dbDelete(matchedId); deleted.push(t); }
-    }
-    clearBulkSelection();
-    scheduleSnapshot();
-    renderRecentEntries();
-    if (document.getElementById('revenue-view').classList.contains('active')) renderRevTable();
-    if (document.getElementById('expenses-view').classList.contains('active')) renderExpTable();
-    if (document.getElementById('dashboard-view').classList.contains('active')) refreshDashboard();
-    offerUndo(`${deleted.length} transaction${deleted.length===1?'':'s'} deleted`, deleted);
-  } catch(e) { toast('Bulk delete failed: '+e.message, 'error'); }
+  const txns = await selectedTxns();
+  if (!txns.length) return;
+  showConfirm(`Delete ${txns.length.toLocaleString()} ${txns.length===1?'entry':'entries'}?`, `Together they come to ${fmt(txns.reduce((s,t)=>s+(+t.amount||0),0))}. They will also be deleted on your other devices.`,
+    ()=>{ clearBulkSelection(); deleteTxns(txns); }, 'Delete');
 }
 
-let revPage=1,revPageSize=50,revSearchQuery='';let _revSearchT;
-function onRevSearchInput(){clearTimeout(_revSearchT);_revSearchT=setTimeout(()=>{revSearchQuery=(document.getElementById('rev-search').value||'').toLowerCase().trim();revPage=1;renderRevTable();},150);}
-function matchesSearch(t,q){if(!q)return true;return (t.description||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)||(t.source||'').toLowerCase().includes(q)||String(t.amount).includes(q)||(t.date||'').includes(q)||(t.month||'').toLowerCase().includes(q);}
-async function renderRevTable() {
-  const all=await dbGetAllView(); let txns=all.filter(t=>t.type==='revenue');
-  if(revSearchQuery)txns=txns.filter(t=>matchesSearch(t,revSearchQuery));
-  txns.sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('rev-count').textContent=txns.length+' entries'+(revSearchQuery?` (filtered)`:'');
-  const tbody=document.getElementById('rev-tbody');
-  if(!txns.length){
-    if(revSearchQuery){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">No matches for "${escapeHtml(revSearchQuery)}"</td></tr>`;return;}
-    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px"><div style="color:var(--muted);margin-bottom:10px">No revenue entries yet</div><button class="btn btn-outline" onclick="showView(\'add-view\')">➕ Add Revenue</button>&nbsp;<button class="btn btn-outline" onclick="showView(\'upload-view\')">⬆ Import CSV</button></td></tr>';return;
-  }
-  const totalPages=Math.max(1,Math.ceil(txns.length/revPageSize));
-  if(revPage>totalPages)revPage=totalPages;
-  if(revPage<1)revPage=1;
-  const slice=txns.slice((revPage-1)*revPageSize,revPage*revPageSize);
-  tbody.innerHTML=slice.map(t=>{
-    const id=String(t.id).replace(/"/g,'&quot;');
-    const checked=bulkSelection.has(String(t.id))?'checked':'';
-    const a=fmtAmount(t.amount,t.type);
-    return `<tr><td data-label=""><input type="checkbox" data-bulk-id="${id}" ${checked} onchange="onBulkRowToggle(this)" aria-label="Select transaction"></td><td data-label="Date">${escapeHtml(t.date)}</td><td data-label="Category"><span style="background:var(--teal-dim);color:var(--teal);padding:2px 8px;border-radius:4px;font-size:11px">${escapeHtml(t.category)}</span></td><td data-label="Description" style="color:var(--muted)">${escapeHtml(t.description||'—')}</td><td data-label="Source" style="color:var(--muted)">${escapeHtml(t.source||'—')}</td><td data-label="Amount" class="${a.cls}"><strong>${a.text}</strong></td><td data-label="Period">${escapeHtml(t.month+' '+t.year)}</td></tr>`;
+function matchesSearch(t,q){return !q||[t.description,t.category,t.source,t.amount,t.date,t.month].some(v=>String(v??'').toLowerCase().includes(q));}
+
+// Revenue and Expenses share one screen: tiles that filter, then the entries.
+const LEDGER={revenue:{p:'rev',view:'revenue-view',title:'Revenue'},expense:{p:'exp',view:'expenses-view',title:'Expenses'}};
+const LEDGER_PAGE=50;
+Object.entries(LEDGER).forEach(([type,s])=>{
+  Object.assign(s,{page:1,q:'',year:'',month:'',tile:''});
+  document.getElementById(s.view).innerHTML=`
+    <div class="page-header">
+      <div class="page-title">${s.title} <small id="${s.p}-count"></small></div>
+      <div class="page-actions">
+        <select class="page-size-select" id="${s.p}-year" aria-label="Year" onchange="setLedger('${type}',{year:this.value})"></select>
+        <select class="page-size-select" id="${s.p}-month" aria-label="Month" onchange="setLedger('${type}',{month:this.value})"></select>
+      </div>
+    </div>
+    <div class="tiles" id="${s.p}-tiles"></div>
+    <div class="table-card">
+      <div class="table-header" style="gap:10px">
+        <h3 id="${s.p}-heading"></h3>
+        <input type="search" class="search-input" id="${s.p}-search" placeholder="Search description, category, source, amount…" oninput="ledgerSearch('${type}')" style="max-width:360px">
+      </div>
+      <div class="table-wrap"><table class="ledger-table" id="${s.p}-table">
+        <thead><tr><th><input type="checkbox" onchange="toggleSelectAll('${type}',this.checked)" aria-label="Select all on page"></th><th>Date</th><th>Category</th><th>Description</th><th>Source</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody id="${s.p}-tbody"></tbody>
+      </table></div>
+      <div class="pagination">
+        <div class="page-info" id="${s.p}-page-info"></div>
+        <div class="page-btns">
+          <button class="page-btn" id="${s.p}-prev" onclick="setLedger('${type}',{page:LEDGER.${type}.page-1})">‹ Prev</button>
+          <button class="page-btn" id="${s.p}-next" onclick="setLedger('${type}',{page:LEDGER.${type}.page+1})">Next ›</button>
+        </div>
+      </div>
+    </div>`;
+});
+function activeLedger(){ return document.getElementById('expenses-view').classList.contains('active')?'expense':'revenue'; }
+function setLedger(type,patch){ Object.assign(LEDGER[type],{page:1},patch); renderLedger(type); }
+function ledgerSearch(type){ const s=LEDGER[type]; clearTimeout(s.timer); s.timer=setTimeout(()=>setLedger(type,{q:document.getElementById(s.p+'-search').value.toLowerCase().trim()}),150); }
+function onRevSearchInput(){ ledgerSearch('revenue'); }
+function onExpSearchInput(){ ledgerSearch('expense'); }
+function renderRevTable(){ return renderLedger('revenue'); }
+function renderExpTable(){ return renderLedger('expense'); }
+
+// The total, the five largest categories, the rest, and income kept outside Total Revenue on the P&L.
+function ledgerTiles(type,rows){
+  const sum={}; rows.forEach(t=>{ const c=t.category||'Uncategorized'; sum[c]=(sum[c]||0)+(+t.amount||0); });
+  const secMap=loadCategorySections(), outside=c=>type==='revenue'&&categorySection(c,type,secMap)==='other_income';
+  const cats=Object.keys(sum).sort((a,b)=>sum[b]-sum[a]), main=cats.filter(c=>!outside(c)), other=cats.filter(outside);
+  const top=main.slice(0,main.length>6?5:6), rest=main.slice(top.length);
+  return [{key:'',label:type==='revenue'?'Total revenue':'Total expenses',cats:main},
+    ...top.map(c=>({key:c,label:catLabel(c),title:c,cats:[c]})),
+    ...(rest.length?[{key:'~rest',label:`${rest.length} other categories`,cats:rest}]:[]),
+    ...(other.length?[{key:'~other',label:'Other income',title:'Not part of Total Revenue: '+other.join(', '),cats:other}]:[])];
+}
+async function renderLedger(type){
+  const s=LEDGER[type], $=id=>document.getElementById(s.p+'-'+id);
+  const all=(await dbGetAllView()).filter(t=>t.type===type);
+  const years=[...new Set(all.map(t=>t.year).filter(Boolean))].sort((a,b)=>b-a);
+  if(s.year && !years.includes(+s.year)) s.year='';
+  const options=(all,vals,cur)=>`<option value="">${all}</option>`+vals.map(v=>`<option ${String(v)===cur?'selected':''}>${v}</option>`).join('');
+  $('year').innerHTML=options('All Years',years,s.year); $('month').innerHTML=options('All Months',MONTHS,s.month);
+  const inMonth=t=>!s.month||t.month===s.month;
+  const period=all.filter(t=>inMonth(t)&&(!s.year||t.year===+s.year));
+  const tiles=ledgerTiles(type,period);
+  const tile=tiles.find(t=>t.key===s.tile)||tiles[0]; s.tile=tile.key; s.keys=tiles.map(t=>t.key);
+  // Next to last year: the same months, so a year still in progress compares fairly
+  const months=s.year?yoyMonths(all,+s.year):null, prev=s.year?all.filter(t=>t.year===s.year-1&&inMonth(t)&&(!months||months.has(t.month))):[];
+  const total=(rows,cats)=>rows.reduce((n,t)=>cats.includes(t.category||'Uncategorized')?n+(+t.amount||0):n,0);
+  $('tiles').style.setProperty('--n',tiles.length);
+  $('tiles').innerHTML=tiles.map((t,i)=>{
+    const v=total(period,t.cats), n=period.filter(x=>!t.key||t.cats.includes(x.category||'Uncategorized')).length;
+    return `<button class="tile" aria-pressed="${t===tile}" title="${escapeHtml(t.title||t.label)}" onclick="setLedger('${type}',{tile:LEDGER.${type}.keys[${i}]})"><span>${t.label}</span><b>${fmt(v)}</b><small>${prev.length?yoyChip(v,total(prev,t.cats),type==='revenue')+` vs ${s.year-1}`:plural(n,'entry','entries')}</small></button>`;
   }).join('');
-  const info=document.getElementById('rev-page-info');if(info)info.textContent=`Showing ${((revPage-1)*revPageSize+1)}–${Math.min(revPage*revPageSize,txns.length)} of ${txns.length}`;
+  const rows=period.filter(t=>(!tile.key||tile.cats.includes(t.category||'Uncategorized'))&&matchesSearch(t,s.q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('heading').textContent=tile.key?(tile.key[0]==='~'?tile.label:tile.key):'All entries';
+  const other=tiles.find(t=>t.key==='~other'), extra=other&&!tile.key?total(rows,other.cats):0, sum=rows.reduce((n,t)=>n+(+t.amount||0),0)-extra;
+  $('count').textContent=`${plural(rows.length,'entry','entries')} · ${fmt(sum)}${extra?` plus ${fmt(extra)} other income`:''}`;
+  const pages=Math.max(1,Math.ceil(rows.length/LEDGER_PAGE)); s.page=Math.min(Math.max(1,s.page),pages);
+  const from=(s.page-1)*LEDGER_PAGE, slice=rows.slice(from,from+LEDGER_PAGE), tbody=$('tbody');
+  $('page-info').textContent=rows.length?`Showing ${from+1}–${from+slice.length} of ${rows.length.toLocaleString()}`:'';
+  $('prev').disabled=s.page<=1; $('next').disabled=s.page>=pages;
+  $('table').classList.toggle('no-source',!slice.some(t=>t.source));
+  if(!slice.length){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">${all.length?'No entries match':`No ${s.title.toLowerCase()} entries yet<br><br><button class="btn btn-outline" onclick="showView('add-view')">Add one</button> <button class="btn btn-outline" onclick="showView('upload-view')">Import a file</button>`}</td></tr>`;
+  } else {
+    const opts=categorySelectOptionsHTML('',type);
+    tbody.innerHTML=slice.map(t=>{ const a=fmtAmount(t.amount,t.type), id=escapeHtml(String(t.id)), cat=escapeHtml(t.category||'');
+      return `<tr><td data-label=""><input type="checkbox" data-bulk-id="${id}" ${bulkSelection.has(String(t.id))?'checked':''} onchange="onBulkRowToggle(this)" aria-label="Select entry"></td>
+        <td data-label="Date" style="white-space:nowrap">${escapeHtml(t.date||'')}</td>
+        <td data-label="Category"><select class="editable-cell" title="${cat}" data-prev="${cat}" aria-label="Category" onchange="onCategorySelectChange(this,v=>moveToCategory([${jsArg(t.id)}],v),'${type}')">${CATEGORIES.includes(t.category)?'':`<option value="${cat}">${catOption(t.category||'')}</option>`}${opts}</select></td>
+        <td data-label="Description"><span class="desc" title="${escapeHtml(t.description||'')}">${escapeHtml(t.description||'—')}</span></td>
+        <td data-label="Source" style="color:var(--muted)">${escapeHtml(t.source||'—')}</td>
+        <td data-label="Amount" class="num ${a.cls}"><strong>${a.text}</strong></td>
+        <td data-label=""><button class="row-edit" onclick="openEditTxnModal(${jsArg(t.id)})" aria-label="Edit or delete this entry" title="Edit or delete">✎</button></td></tr>`; }).join('');
+    tbody.querySelectorAll('select').forEach((el,i)=>{ el.value=slice[i].category||''; });
+  }
   updateBulkBar();
 }
+async function moveToCategory(ids,category){
+  const wanted=new Set(ids), before=(await dbGetAll()).filter(t=>wanted.has(t.id));
+  if(!before.length) return;
+  await updateTxns(ids,{category});
+  clearBulkSelection(); refreshActiveView(); updateReviewCategoryBadge();
+  toast(`${plural(ids.length,'entry','entries')} moved to ${category}`,'success',{duration:10000,action:{label:'Undo',onClick:async()=>{ await dbBulkPut(before); afterTxnChange(); }}});
+}
 
-let expPage=1,expPageSize=50,expSearchQuery='';let _expSearchT;
-function onExpSearchInput(){clearTimeout(_expSearchT);_expSearchT=setTimeout(()=>{expSearchQuery=(document.getElementById('exp-search').value||'').toLowerCase().trim();expPage=1;renderExpTable();},150);}
-async function renderExpTable() {
-  const all=await dbGetAllView(); let txns=all.filter(t=>t.type==='expense');
-  if(expSearchQuery)txns=txns.filter(t=>matchesSearch(t,expSearchQuery));
-  txns.sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('exp-count').textContent=txns.length+' entries'+(expSearchQuery?` (filtered)`:'');
-  const tbody=document.getElementById('exp-tbody');
-  if(!txns.length){
-    if(expSearchQuery){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">No matches for "${escapeHtml(expSearchQuery)}"</td></tr>`;return;}
-    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px"><div style="color:var(--muted);margin-bottom:10px">No expense entries yet</div><button class="btn btn-outline" onclick="showView(\'add-view\')">➕ Add Expense</button>&nbsp;<button class="btn btn-outline" onclick="showView(\'upload-view\')">⬆ Import CSV</button></td></tr>';return;
-  }
-  const totalPages=Math.max(1,Math.ceil(txns.length/expPageSize));
-  if(expPage>totalPages)expPage=totalPages;
-  if(expPage<1)expPage=1;
-  const slice=txns.slice((expPage-1)*expPageSize,expPage*expPageSize);
-  tbody.innerHTML=slice.map(t=>{
-    const id=String(t.id).replace(/"/g,'&quot;');
-    const checked=bulkSelection.has(String(t.id))?'checked':'';
-    const a=fmtAmount(t.amount,t.type);
-    return `<tr><td data-label=""><input type="checkbox" data-bulk-id="${id}" ${checked} onchange="onBulkRowToggle(this)" aria-label="Select transaction"></td><td data-label="Date">${escapeHtml(t.date)}</td><td data-label="Category"><span style="background:var(--red-dim);color:var(--red);padding:2px 8px;border-radius:4px;font-size:11px">${escapeHtml(t.category)}</span></td><td data-label="Description" style="color:var(--muted)">${escapeHtml(t.description||'—')}</td><td data-label="Source" style="color:var(--muted)">${escapeHtml(t.source||'—')}</td><td data-label="Amount" class="${a.cls}"><strong>${a.text}</strong></td><td data-label="Period">${escapeHtml(t.month+' '+t.year)}</td></tr>`;
-  }).join('');
-  const info=document.getElementById('exp-page-info');if(info)info.textContent=`Showing ${((expPage-1)*expPageSize+1)}–${Math.min(expPage*expPageSize,txns.length)} of ${txns.length}`;
-  updateBulkBar();
+// ── Year over year ─────────────────────────────────────────────────
+// Months to compare: all of them, or only those with entries while the year is still running.
+function yoyMonths(all,year){ return year===new Date().getFullYear()?new Set(all.filter(t=>t.year===year).map(t=>t.month)):null; }
+function yoyChip(cur,prev,upIsGood){
+  if(Math.abs(cur-prev)<0.005) return 'No change';
+  const good=(cur>prev)===upIsGood, pct=prev?Math.abs((cur-prev)/prev*100):0;
+  return `<i class="${good?'up':'down'}">${cur>prev?'▲':'▼'} ${!prev?'new':pct>=1000?'over 999%':pct.toFixed(1)+'%'}</i>`;
+}
+async function openYoY(year){
+  if(!isPro()) return showView('reports-view');
+  showView('reports-view'); await renderReportsView();
+  document.getElementById('report-type').value='pl-yoy'; await buildTimeframeControls();
+  const y=document.getElementById('rt-year'); if(y) y.value=year;
+  generateReport();
+}
+function renderYoY(rows,years){
+  const el=document.getElementById('yoy'), picked=activeYears?[...activeYears]:years, cur=Math.max(...picked), prev=cur-1;
+  el.style.display=years.length?'':'none';
+  const running=yoyMonths(rows,cur), months=activeMonths||running;
+  const of=y=>rows.filter(t=>t.year===y&&(!months||months.has(t.month)));
+  const now=computePL(of(cur)), was=computePL(of(prev)), scope=months?` · ${MONTHS.filter(m=>months.has(m)).join(', ')}`:'';
+  const cost=p=>p.totalCogs+p.totalOpex+p.totalOtherExp;
+  el.innerHTML=`<div class="yoy-head"><div>Year over year<small>${was.count?`${cur} vs ${prev}${scope}`:`No ${prev} entries to compare with ${cur}${scope}`}</small></div>${was.count?`<button onclick="openYoY(${cur})">Full comparison ›</button>`:''}</div>`
+    +(was.count?[['Revenue',now.totalRev,was.totalRev,true],['Gross profit',now.grossProfit,was.grossProfit,true],['Expenses',cost(now),cost(was),false],['Net profit',now.netProfit,was.netProfit,true]]
+      .map(([l,c,p,up])=>`<div class="yoy-cell"><span>${l}</span><b>${fmt(c)}</b><span>${yoyChip(c,p,up)} <em>from ${fmt(p)}</em></span></div>`).join(''):'');
 }
 
 async function renderMonthlyTable() {
@@ -7099,7 +7190,8 @@ async function renderMonthlyTable() {
   const map={}; MONTHS.forEach(m=>{map[m]={revenue:0,expenses:0};});
   all.forEach(t=>{if(!map[t.month])map[t.month]={revenue:0,expenses:0};if(t.type==='revenue')map[t.month].revenue+=t.amount;else if(t.type==='expense')map[t.month].expenses+=t.amount;});
   const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue!==0||m.expenses!==0);
-  const tbody=document.getElementById('monthly-tbody');
+  const tbody=document.getElementById('monthly-tbody'), years=[...new Set(all.map(t=>t.year))].sort();
+  document.getElementById('monthly-years').textContent=years.length>1?`Each month added up across ${years[0]} to ${years.at(-1)}`:years[0]||'';
   if(!monthly.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">No data yet</td></tr>';return;}
   const totRev=monthly.reduce((s,m)=>s+m.revenue,0),totExp=monthly.reduce((s,m)=>s+m.expenses,0),totNet=totRev-totExp;
   tbody.innerHTML=monthly.map(m=>{const mg=m.revenue>0?((m.net/m.revenue)*100).toFixed(1):'0.0';return`<tr><td data-label="Month"><strong>${escapeHtml(m.month)}</strong></td><td data-label="Revenue" class="positive-val">${fmt(m.revenue)}</td><td data-label="Expenses" class="negative-val">${fmt(m.expenses)}</td><td data-label="Net Profit" class="${m.net>=0?'positive-val':'negative-val'}"><strong>${fmt(m.net)}</strong></td><td data-label="Margin %">${mg}%</td></tr>`;}).join('')+`<tr class="total-row"><td data-label="Month">FULL YEAR</td><td data-label="Revenue">${fmt(totRev)}</td><td data-label="Expenses">${fmt(totExp)}</td><td data-label="Net Profit" class="${totNet>=0?'positive-val':'negative-val'}">${fmt(totNet)}</td><td data-label="Margin %">${totRev>0?((totNet/totRev)*100).toFixed(1):'0.0'}%</td></tr>`;
@@ -7395,7 +7487,7 @@ async function buildTimeframeControls(){
          <option value="all">${isBS?'Latest':'All Time'}</option>
          <option value="custom">Custom Date…</option>
        </select></div>
-       <div id="rt-custom" style="display:none;gap:12px;align-items:flex-end">
+       <div id="rt-custom" style="display:none;flex-wrap:wrap;gap:12px;align-items:flex-end">
          ${isBS ? '' : `<div>${lbl('From')}<input type="date" id="rt-start"></div>`}
          <div>${lbl(isBS?'As Of':'To')}<input type="date" id="rt-end"></div>
        </div>${groupByHtml}`;
@@ -7503,7 +7595,7 @@ function buildPLReport(all){
        <div class="kpi-card red"><div class="kpi-label">Total Expenses</div><div class="kpi-value negative">${fmt(p.totalCogs+p.totalOpex)}</div><div class="kpi-sub">COGS + operating</div></div>
        <div class="kpi-card ${p.netProfit>=0?'green':'red'}"><div class="kpi-label">Net ${p.netProfit>=0?'Profit':'Loss'}</div><div class="kpi-value ${p.netProfit>=0?'positive':'negative'}">${fmt(p.netProfit)}</div><div class="kpi-sub">${hasOther?`Operating ${fmt(p.netOperating)} · `:''}Net margin ${fmtPctOf(p.netProfit,R)}</div></div>
      </div>
-     <div class="table-card"><div class="table-wrap"><table>
+     <div class="table-card"><div class="table-wrap plain"><table>
        <thead><tr><th>Line Item</th><th style="text-align:right">Amount</th><th style="text-align:right">% of Revenue</th></tr></thead>
        <tbody>${rows}</tbody></table></div></div>`;
   return {title:'Profit & Loss Statement', subtitle:tf.label, html, csv};
@@ -7551,7 +7643,7 @@ function buildBalanceSheetReport(all){
        <div class="kpi-card green"><div class="kpi-label">Owner's Equity</div><div class="kpi-value positive">${fmt(totals.equity||0)}</div><div class="kpi-sub">Contributions minus draws</div></div>
        <div class="kpi-card ${netWorth>=0?'green':'red'}"><div class="kpi-label">Assets − Liabilities</div><div class="kpi-value ${netWorth>=0?'positive':'negative'}">${fmt(netWorth)}</div><div class="kpi-sub">Should track with equity</div></div>
      </div>
-     <div class="table-card"><div class="table-wrap"><table>
+     <div class="table-card"><div class="table-wrap plain"><table>
        <thead><tr><th>Line Item</th><th style="text-align:right">Balance</th><th style="text-align:right">% of Section</th></tr></thead>
        <tbody>${rows}</tbody></table></div></div>
      <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6">
@@ -7589,7 +7681,7 @@ function buildYoYReport(all){
   rows+=`<tr class="total-row" style="border-top:2px solid var(--border)"><td style="padding:12px"><strong>${pc.netProfit>=0&&pp.netProfit>=0?'Net Profit':pc.netProfit<0&&pp.netProfit<0?'Net Loss':'Net Profit (Loss)'}</strong></td><td style="text-align:right;padding:12px">${fmt(pp.netProfit)}</td><td style="text-align:right;padding:12px">${fmt(pc.netProfit)}</td>${chgCell(pc.netProfit,pp.netProfit)}</tr>`;
   const html=
     `<div class="chart-card" style="margin-bottom:16px"><div class="chart-title">${prev} vs ${year} <span>Key metrics</span></div><div class="chart-wrap"><canvas id="rpt-yoy-chart"></canvas></div></div>
-     <div class="table-card"><div class="table-wrap"><table>
+     <div class="table-card"><div class="table-wrap plain"><table>
        <thead><tr><th>Line Item</th><th style="text-align:right">${prev}</th><th style="text-align:right">${year}</th><th style="text-align:right">Change</th><th style="text-align:right">%</th></tr></thead>
        <tbody>${rows}</tbody></table></div></div>`;
   const charts=[()=>{
@@ -7598,7 +7690,7 @@ function buildYoYReport(all){
       data:{labels:['Revenue','Gross Profit','Op. Expenses','Net Profit'],
         datasets:[{label:String(prev),data:[pp.totalRev,pp.grossProfit,pp.totalOpex,pp.netProfit],backgroundColor:'#6b739499',borderColor:'#6b7394',borderWidth:1.5,borderRadius:4},
                   {label:String(year),data:[pc.totalRev,pc.grossProfit,pc.totalOpex,pc.netProfit],backgroundColor:'#0ecfbe99',borderColor:'#0ecfbe',borderWidth:1.5,borderRadius:4}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11}}},y:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11},callback:v=>fmt(v)}}}}});
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11}}},y:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11},callback:v=>fmtShort(v)}}}}});
   }];
   const csv=[['Line Item',String(prev),String(year),'Change','% Change']];
   const cRow=(n,c,p)=>csv.push([n,p.toFixed(2),c.toFixed(2),(c-p).toFixed(2),fmtPctChange(c,p).replace(/[▲▼]/g,'').trim()]);
@@ -7627,15 +7719,15 @@ function buildBreakdownReport(all,type,groupBy){
   const html=
     `<div style="display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px" class="rpt-split">
        <div class="chart-card"><div class="chart-title">${pos?'Revenue':'Expenses'} by ${colLabel}</div><div class="chart-wrap"><canvas id="rpt-bd-chart"></canvas></div></div>
-       <div class="table-card"><div class="table-wrap"><table>
+       <div class="table-card"><div class="table-wrap plain"><table>
          <thead><tr><th>${colLabel}</th><th style="text-align:right">Amount</th><th style="text-align:right">% of Total</th></tr></thead>
          <tbody>${body}</tbody></table></div></div>
      </div>`;
   const charts=[()=>{
     const tc=themeColors();
     _reportCharts.bd=new Chart(document.getElementById('rpt-bd-chart'),{type:'doughnut',
-      data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map((_,i)=>COLS[i%COLS.length]),borderWidth:0}]},
-      options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)} (${fmtPctOf(ctx.raw,total)})`}}}}});
+      data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>Math.max(0,r[1])),backgroundColor:rows.map((_,i)=>COLS[i%COLS.length]),borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)} (${fmtPctOf(ctx.raw,total)})`}}}}});
   }];
   const csv=[[colLabel,'Amount','% of Total'],...rows.map(([c,v])=>[c,v.toFixed(2),fmtPctOf(v,total)]),['Total',total.toFixed(2),'100%']];
   return {title:(pos?'Revenue':'Expense')+' Breakdown'+(byField?' by Source':''), subtitle:tf.label, html, charts, csv};
@@ -7652,7 +7744,7 @@ function buildMonthlyTrendReport(all){
   body+=`<tr class="total-row"><td style="padding:9px 12px">FY ${year}</td><td style="text-align:right;padding:9px 12px">${fmt(tR)}</td><td style="text-align:right;padding:9px 12px">${fmt(tE)}</td><td class="${tN>=0?'positive-val':'negative-val'}" style="text-align:right;padding:9px 12px">${fmt(tN)}</td><td style="text-align:right;padding:9px 12px">${tR>0?((tN/tR)*100).toFixed(1):'0.0'}%</td></tr>`;
   const html=
     `<div class="chart-card" style="margin-bottom:16px"><div class="chart-title">Monthly Trend <span>${year}</span></div><div class="chart-wrap"><canvas id="rpt-trend-chart"></canvas></div></div>
-     <div class="table-card"><div class="table-wrap"><table>
+     <div class="table-card"><div class="table-wrap plain"><table>
        <thead><tr><th>Month</th><th style="text-align:right">Revenue</th><th style="text-align:right">Expenses</th><th style="text-align:right">Net Profit</th><th style="text-align:right">Margin</th></tr></thead>
        <tbody>${body}</tbody></table></div></div>`;
   const charts=[()=>{
@@ -7662,7 +7754,7 @@ function buildMonthlyTrendReport(all){
         {label:'Revenue',data:active.map(m=>m.revenue),borderColor:'#0ecfbe',backgroundColor:'#0ecfbe20',borderWidth:2,tension:.3,pointRadius:3},
         {label:'Expenses',data:active.map(m=>m.expenses),borderColor:'#e74c3c',backgroundColor:'#e74c3c20',borderWidth:2,tension:.3,pointRadius:3},
         {label:'Net',data:active.map(m=>m.net),borderColor:'#f5a623',backgroundColor:'#f5a62320',borderWidth:2.5,tension:.3,pointRadius:3,fill:true}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11}}},y:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11},callback:v=>fmt(v)}}}}});
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11}}},y:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11},callback:v=>fmtShort(v)}}}}});
   }];
   const csv=[['Month','Revenue','Expenses','Net Profit','Margin %'],
     ...active.map(m=>[m.month,m.revenue.toFixed(2),m.expenses.toFixed(2),m.net.toFixed(2),(m.revenue>0?((m.net/m.revenue)*100).toFixed(1):'0.0')]),
@@ -7682,7 +7774,7 @@ function buildQuarterlyReport(all){
   body+=`<tr class="total-row"><td style="padding:9px 12px">FY ${year}</td><td style="text-align:right;padding:9px 12px">${fmt(tot.totalRev)}</td><td style="text-align:right;padding:9px 12px">${fmt(tot.grossProfit)}</td><td style="text-align:right;padding:9px 12px">${fmt(tot.totalOpex)}</td><td class="${tot.netProfit>=0?'positive-val':'negative-val'}" style="text-align:right;padding:9px 12px">${fmt(tot.netProfit)}</td><td style="text-align:right;padding:9px 12px">${fmtPctOf(tot.netProfit,tot.totalRev)}</td></tr>`;
   const html=
     `<div class="chart-card" style="margin-bottom:16px"><div class="chart-title">Quarterly Revenue vs Net <span>${year}</span></div><div class="chart-wrap"><canvas id="rpt-q-chart"></canvas></div></div>
-     <div class="table-card"><div class="table-wrap"><table>
+     <div class="table-card"><div class="table-wrap plain"><table>
        <thead><tr><th>Quarter</th><th style="text-align:right">Revenue</th><th style="text-align:right">Gross Profit</th><th style="text-align:right">Op. Expenses</th><th style="text-align:right">Net Profit</th><th style="text-align:right">Net Margin</th></tr></thead>
        <tbody>${body}</tbody></table></div></div>`;
   const charts=[()=>{
@@ -7691,7 +7783,7 @@ function buildQuarterlyReport(all){
       data:{labels:qs.map(q=>q.q),datasets:[
         {label:'Revenue',data:qs.map(q=>q.totalRev),backgroundColor:'#0ecfbe99',borderColor:'#0ecfbe',borderWidth:1.5,borderRadius:4},
         {label:'Net Profit',data:qs.map(q=>q.netProfit),backgroundColor:'#f5a62399',borderColor:'#f5a623',borderWidth:1.5,borderRadius:4}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11}}},y:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11},callback:v=>fmt(v)}}}}});
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11}}},y:{grid:{color:tc.gridLine},ticks:{color:tc.muted,font:{size:11},callback:v=>fmtShort(v)}}}}});
   }];
   const csv=[['Quarter','Revenue','Gross Profit','Operating Expenses','Net Profit','Net Margin %'],
     ...qs.map(q=>[q.q,q.totalRev.toFixed(2),q.grossProfit.toFixed(2),q.totalOpex.toFixed(2),q.netProfit.toFixed(2),(q.totalRev>0?((q.netProfit/q.totalRev)*100).toFixed(1):'0.0')]),
@@ -7935,9 +8027,11 @@ async function refreshDashboard() {
   // themselves, so every category stays visible/clickable there.
   const catScoped = activeCategoryFilter ? yearScoped.filter(t=>(t.category||'Uncategorized')===activeCategoryFilter) : yearScoped;
 
+  // Every month with data keeps its place, so picking a category doesn't collapse the axis
+  const present=new Set(yearScoped.filter(t=>isPLType(t.type)).map(t=>t.month));
   const map={};MONTHS.forEach(m=>{map[m]={revenue:0,expenses:0};});
   catScoped.forEach(t=>{if(!map[t.month])map[t.month]={revenue:0,expenses:0};if(t.type==='revenue')map[t.month].revenue+=t.amount;else if(t.type==='expense')map[t.month].expenses+=t.amount;});
-  const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>m.revenue!==0||m.expenses!==0);
+  const monthly=MONTHS.map(m=>({month:m,...map[m],net:map[m].revenue-map[m].expenses})).filter(m=>present.has(m.month));
   const monthNames = monthly.map(m=>m.month);
   if(activeMonths instanceof Set){
     const stillValid = [...activeMonths].filter(m=>monthNames.includes(m));
@@ -7950,7 +8044,7 @@ async function refreshDashboard() {
   const badge = document.getElementById('category-filter-badge');
   if(activeCategoryFilter){
     badge.style.display='block';
-    badge.innerHTML = `<span style="background:var(--teal-dim);color:var(--teal);padding:3px 10px;border-radius:20px;font-weight:600">Category: ${escapeHtml(activeCategoryFilter)} <span style="cursor:pointer;margin-left:4px" onclick="activeCategoryFilter=null;refreshDashboard()" title="Clear category filter">✕</span></span>`;
+    badge.innerHTML = `<button class="filter-chip active" title="${escapeHtml(activeCategoryFilter)}" onclick="pickCategory(null)">${catLabel(activeCategoryFilter)} ✕</button>`;
   } else {
     badge.style.display='none';
     badge.innerHTML='';
@@ -7964,23 +8058,21 @@ async function refreshDashboard() {
   const _pl=computePL(txns);
   const opRev=_pl.totalRev, otherIncTot=_pl.totalOtherInc;
   const net=rev-exp,gross=_pl.grossProfit,margin=opRev>0?(net/opRev)*100:0;
-  const avgRev=monthly.length?monthly.reduce((s,m)=>s+m.revenue,0)/monthly.length:0;
+  const revMonths=new Set(txns.filter(t=>t.type==='revenue').map(t=>t.year+t.month)).size, avgRev=revMonths?opRev/revMonths:0;
   const yearLabel = msSummarize(activeYears, 'Year', years);
   const monthIsAll = activeMonths==null || activeMonths.size===0 || activeMonths.size===monthNames.length;
   const monthLabel = monthIsAll ? null : msSummarize(activeMonths, 'Month', monthNames);
-  let periodText;
-  if(monthLabel) periodText = `${monthLabel} · ${yearLabel}`;
-  else if(yearLabel==='All Years') periodText = `All Years · ${txns.length.toLocaleString()} transactions`;
-  else if(activeYears && activeYears.size===1) periodText = `Full Year ${yearLabel} · ${txns.length.toLocaleString()} transactions`;
-  else periodText = `${yearLabel} · ${txns.length.toLocaleString()} transactions`;
+  const periodText=[monthLabel,yearLabel,plural(txns.length,'transaction')].filter(Boolean).join(' · ');
   document.getElementById('dash-period').textContent = periodText;
-  setKPI('kpi-rev',opRev,`${txns.filter(t=>t.type==='revenue').length} entries`+(Math.abs(otherIncTot)>=0.005?` · plus ${fmt(otherIncTot)} other income`:''),'positive');
-  setKPI('kpi-exp',exp,`${txns.filter(t=>t.type==='expense').length} entries`,'negative');
+  setKPI('kpi-rev',opRev,plural(txns.filter(t=>t.type==='revenue').length,'entry','entries')+(Math.abs(otherIncTot)>=0.005?` · plus ${fmt(otherIncTot)} other income`:''),'positive');
+  setKPI('kpi-exp',exp,plural(txns.filter(t=>t.type==='expense').length,'entry','entries'),'negative');
   setKPI('kpi-net',net,net>=0?'Profitable':'Net loss',net>=0?'amber':'negative');
   setKPI('kpi-gross',gross,'Revenue minus COGS',gross>=0?'amber':'negative');
-  const me=document.getElementById('kpi-margin');me.textContent=margin.toFixed(1)+'%';me.className='kpi-value '+(margin>=0?'positive':'negative');
-  document.getElementById('kpi-margin-sub').textContent=margin>=0?'Healthy margin':'Negative margin';
+  const me=document.getElementById('kpi-margin');me.textContent=opRev>0?margin.toFixed(1)+'%':'—';me.className='kpi-value '+(margin>=0?'positive':'negative');
+  document.getElementById('kpi-margin-sub').textContent=opRev>0?'Net profit ÷ revenue':'No revenue in this view';
   document.getElementById('kpi-avg-rev').textContent=fmt(avgRev);
+  document.getElementById('kpi-avg-rev-sub').textContent=`Revenue over ${plural(revMonths,'month')}`;
+  renderYoY(activeCategoryFilter?all.filter(t=>(t.category||'Uncategorized')===activeCategoryFilter):all,years);
   updateSidebarBiz();
   // Category breakdown doughnuts use the year+month scope (not the
   // category filter) so clicking one category doesn't hide the others.
@@ -8050,7 +8142,7 @@ async function clearSampleData(){
     const all = await dbGetAll();
     const samples = all.filter(t => t._sample);
     if (!samples.length) { toast('No sample data to clear', 'info'); return; }
-    for (const t of samples) { await dbDelete(t.id); }
+    await dbBulkDelete(samples.map(t => t.id));
     scheduleSnapshot();
     toast(`✓ Cleared ${samples.length} sample transactions`, 'success');
     refreshDashboard();
@@ -8106,6 +8198,9 @@ function renderSampleDataBanner(all){
 
 function renderEmptyDashboard(){
   document.getElementById('dash-period').textContent='No data yet';
+  document.getElementById('yoy').style.display='none';
+  Object.values(charts).forEach(c=>c.destroy()); charts={};
+  document.querySelectorAll('.donut-legend,.donut-total').forEach(e=>e.innerHTML='');
   ['kpi-rev','kpi-exp','kpi-net','kpi-gross','kpi-margin','kpi-avg-rev'].forEach(id=>document.getElementById(id).textContent='—');
   document.getElementById('month-filter').innerHTML='';
   document.getElementById('year-filter').innerHTML='';
@@ -8146,6 +8241,7 @@ function themeColors() {
     gridLine: s.getPropertyValue('--surface2').trim() || '#1f2435',
     text:     s.getPropertyValue('--text').trim()     || '#e8eaf0',
     border:   s.getPropertyValue('--border').trim()   || '#2a3045',
+    ...Object.fromEntries(['surface','teal','red','amber'].map(k=>[k,s.getPropertyValue('--'+k).trim()])),
   };
 }
 
@@ -8179,6 +8275,14 @@ function closeMoreDrawer() {
   document.body.style.overflow = '';
 }
 
+// Chart axes and tight spots: $900K, ($15K)
+function fmtShort(n){const a=Math.abs(+n||0),cur=settings.currency||'$',[v,u]=a>=999950?[a/1e6,'M']:a>=1000?[a/1e3,'K']:[a,''];const s=cur+v.toLocaleString('en-US',{maximumFractionDigits:u?1:0})+u;return n<0?`(${s})`:s;}
+// "Cost of Labor:Salaries & Wages" reads as "Salaries & Wages"; the full name stays in the tooltip.
+function catLabel(c){return escapeHtml(String(c).split(':').pop());}
+// Own name first, so a narrow dropdown shows "Online Orders (Sales of…" and not the shared parent.
+function catOption(c){const p=String(c).split(':'),own=p.pop();return escapeHtml(p.length?`${own} (${p.join(' › ')})`:own);}
+function jsArg(v){return escapeHtml(JSON.stringify(v));}
+function plural(n,one,many=one+'s'){return `${n.toLocaleString()} ${n===1?one:many}`;}
 function fmt(n){const cur=settings.currency||'$';const rounded=Math.round((+n||0)*100)/100;const s=Math.abs(rounded).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return rounded<0?`(${cur}${s})`:`${cur}${s}`;}
 
 // Per-transaction amount display: color + parens follow whether money is
@@ -8196,50 +8300,61 @@ function fmtAmount(amount, type){
   return { text: outflow ? `(${text})` : text, cls: outflow ? 'negative-val' : 'positive-val' };
 }
 
-function renderCharts(monthly, breakdownScope, allYears) {
-  const labels=monthly.map(m=>m.month),rev=monthly.map(m=>m.revenue),exp=monthly.map(m=>m.expenses),net=monthly.map(m=>m.net);
-  const tc=themeColors();Chart.defaults.color=tc.muted;Chart.defaults.font.family="'DM Sans',sans-serif";
-  Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};
-  // Dim every bar/slice except the one(s) matching the active filter, so
-  // the chart itself shows what's currently selected — full opacity when
-  // nothing in that dimension is filtered. `selected` is either a single
-  // value (category) or a Set (months, for multi-select).
-  const isSelected=(selected,k)=> selected instanceof Set ? selected.has(k) : selected===k;
-  const withSelection=(baseColors,selected,keys)=>(selected==null||(selected instanceof Set && selected.size===0))?baseColors:keys.map((k,i)=>isSelected(selected,k)?baseColors[i]:(baseColors[i]+'33'));
-  const monthClickHandler=(evt,elements)=>{
-    if(!elements.length)return;
-    const month=labels[elements[0].index];
-    const isOnlySelected = activeMonths instanceof Set && activeMonths.size===1 && activeMonths.has(month);
-    activeMonths = isOnlySelected ? null : new Set([month]);
-    refreshDashboard();
-  };
-  const hoverPointer=(evt,elements)=>{ evt.native.target.style.cursor = elements.length ? 'pointer' : 'default'; };
-  const bOpts=()=>{const tc=themeColors();return{responsive:true,maintainAspectRatio:false,onClick:monthClickHandler,onHover:hoverPointer,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},scales:{x:{grid:{color:tc.gridLine},ticks:{font:{size:11},color:tc.muted}},y:{grid:{color:tc.gridLine},ticks:{font:{size:11},color:tc.muted,callback:v=>fmt(v)}}}};};
-  charts.revExp=new Chart(document.getElementById('chart-rev-exp'),{type:'bar',data:{labels,datasets:[
-    {label:'Revenue',data:rev,backgroundColor:withSelection(labels.map(()=>'#0ecfbe99'),activeMonths,labels),borderColor:'#0ecfbe',borderWidth:1.5,borderRadius:4},
-    {label:'Expenses',data:exp,backgroundColor:withSelection(labels.map(()=>'#e74c3c99'),activeMonths,labels),borderColor:'#e74c3c',borderWidth:1.5,borderRadius:4}
-  ]},options:bOpts()});
-  charts.net=new Chart(document.getElementById('chart-net'),{type:'line',data:{labels,datasets:[{label:'Net Profit',data:net,borderColor:'#f5a623',backgroundColor:'#f5a62320',borderWidth:2.5,fill:true,pointBackgroundColor:withSelection(labels.map(()=>'#f5a623'),activeMonths,labels),pointRadius:labels.map(m=>(activeMonths instanceof Set && activeMonths.size)?(activeMonths.has(m)?6:3):4),tension:.3}]},options:bOpts()});
+// Six validated colors, then gray for the rest: more colors than that can't be told apart.
+const DONUT_COLORS={light:['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17'],dark:['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23']};
+const donutState={revenue:{slots:{},open:false},expense:{slots:{},open:false}};
+function pickCategory(c){ activeCategoryFilter=activeCategoryFilter===c?null:c; refreshDashboard(); }
+function toggleDonutList(type){ donutState[type].open=!donutState[type].open; refreshDashboard(); }
 
-  const catTotals=type=>{const m={};breakdownScope.filter(t=>t.type===type).forEach(t=>{m[t.category||'Uncategorized']=(m[t.category||'Uncategorized']||0)+t.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
-  const COLS=['#0ecfbe','#f5a623','#e74c3c','#27ae60','#3498db','#9b59b6','#e67e22','#e91e63','#8bc34a','#ff9800'];
-  const monthIsAllForLabel = activeMonths==null || activeMonths.size===0;
-  const monthPart = monthIsAllForLabel ? '' : msSummarize(activeMonths,'Month',labels);
-  const yearPart = activeYears==null ? 'All time' : msSummarize(activeYears,'Year',allYears||[...activeYears]);
-  const periodLabel = monthPart ? `${monthPart} ${yearPart}` : yearPart;
-  const revPeriodEl=document.getElementById('chart-rev-cat-period'); if(revPeriodEl) revPeriodEl.textContent=periodLabel;
-  const expPeriodEl=document.getElementById('chart-exp-cat-period'); if(expPeriodEl) expPeriodEl.textContent=periodLabel;
-  const catClickHandler=catList=>(evt,elements)=>{
-    if(!elements.length)return;
-    const cat=catList[elements[0].index];
-    activeCategoryFilter=(activeCategoryFilter===cat)?null:cat;
-    refreshDashboard();
-  };
-  const dOpts=catList=>{const tc=themeColors();return{responsive:true,maintainAspectRatio:false,cutout:'55%',onClick:catClickHandler(catList),onHover:hoverPointer,plugins:{legend:{position:'right',labels:{boxWidth:10,padding:8,font:{size:11},color:tc.muted}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)}`}}}};};
-  const rc=catTotals('revenue'),rcLabels=rc.map(c=>c[0]);
-  charts.revCat=new Chart(document.getElementById('chart-rev-cat'),{type:'doughnut',data:{labels:rcLabels,datasets:[{data:rc.map(c=>c[1]),backgroundColor:withSelection(COLS.slice(0,rc.length),activeCategoryFilter,rcLabels),borderWidth:0}]},options:dOpts(rcLabels)});
-  const ec=catTotals('expense'),ecLabels=ec.map(c=>c[0]);
-  charts.expCat=new Chart(document.getElementById('chart-exp-cat'),{type:'doughnut',data:{labels:ecLabels,datasets:[{data:ec.map(c=>c[1]),backgroundColor:withSelection([...COLS].reverse().slice(0,ec.length),activeCategoryFilter,ecLabels),borderWidth:0}]},options:dOpts(ecLabels)});
+function renderDonut(type,id,txns){
+  const st=donutState[type], cols=DONUT_COLORS[document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'], tc=themeColors();
+  const sum={}; txns.forEach(t=>{ if(t.type===type){ const c=t.category||'Uncategorized'; sum[c]=(sum[c]||0)+(+t.amount||0); } });
+  const secMap=loadCategorySections(), outside=c=>type==='revenue'&&categorySection(c,type,secMap)==='other_income';
+  const cats=Object.keys(sum).filter(c=>Math.abs(sum[c])>=0.005).sort((a,b)=>sum[b]-sum[a]), main=cats.filter(c=>!outside(c)), pos=main.filter(c=>sum[c]>0);
+  const top=pos.slice(0,6), add=list=>list.reduce((n,c)=>n+sum[c],0), total=add(main);
+  // A category keeps its color when the period changes
+  const taken=new Set(), slot={};
+  top.forEach(c=>{ const n=st.slots[c]; if(n!=null&&!taken.has(n)){ taken.add(n); slot[c]=n; } });
+  top.forEach(c=>{ if(slot[c]==null){ const n=cols.findIndex((_,i)=>!taken.has(i)); taken.add(n); slot[c]=st.slots[c]=n; } });
+  const groups=[...top.map(c=>({cats:[c],color:cols[slot[c]]})),
+    {label:'Other',cats:pos.slice(6),color:tc.muted},{label:'Refunds and adjustments',cats:main.filter(c=>sum[c]<=0)},{label:'Other income, not in revenue',cats:cats.filter(outside),outside:true}].filter(g=>g.cats.length);
+  const slices=groups.filter(g=>g.color), sel=cats.includes(activeCategoryFilter)?activeCategoryFilter:null, dim=g=>sel&&!g.cats.includes(sel);
+  charts[type+'Cat']=new Chart(document.getElementById(id),{type:'doughnut',
+    data:{labels:slices.map(g=>g.label||g.cats[0]),datasets:[{data:slices.map(g=>add(g.cats)),backgroundColor:slices.map(g=>dim(g)?g.color+'33':g.color),borderWidth:2,borderColor:tc.surface,hoverBorderColor:tc.surface}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'66%',animation:false,onHover:hoverPointer,
+      onClick:(e,els)=>{ const g=els.length&&slices[els[0].index]; if(g) g.label?toggleDonutList(type):pickCategory(g.cats[0]); },
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.raw)} (${fmtPctOf(ctx.raw,total)})`}}}}});
+  document.getElementById(id+'-total').innerHTML=`<b>${fmtShort(total)}</b>${type==='revenue'?'Revenue':'Expenses'}`;
+  const fmt0=v=>fmt(Math.round(v)).replace('.00','');
+  const line=(cls,color,label,title,v,pct,act,pressed)=>`<li><button class="${cls}" aria-pressed="${pressed}" title="${escapeHtml(title)}: ${fmt(v)}" onclick="${act}"><i style="background:${color||'transparent'}"></i><span>${label}</span><b>${fmt0(v)}</b><em>${pct}</em></button></li>`;
+  const pick=c=>`pickCategory(${jsArg(c)})`;
+  document.getElementById(id+'-legend').innerHTML=groups.map(g=>{
+    const v=add(g.cats), pct=g.outside?'':fmtPctOf(v,total);
+    if(!g.label) return line('',dim(g)?g.color+'33':g.color,catLabel(g.cats[0]),g.cats[0],v,pct,pick(g.cats[0]),sel===g.cats[0]);
+    const open=st.open||g.cats.includes(sel);
+    return line('',g.color&&dim(g)?g.color+'33':g.color,`${open?'▾':'▸'} ${g.label} (${g.cats.length})`,g.label,v,pct,`toggleDonutList('${type}')`,false)
+      +(open?g.cats.map(c=>line('sub','',catLabel(c),c,sum[c],g.outside?'':fmtPctOf(sum[c],total),pick(c),sel===c)).join(''):'');
+  }).join('');
+}
+const hoverPointer=(evt,elements)=>{ evt.native.target.style.cursor = elements.length ? 'pointer' : 'default'; };
+
+function renderCharts(monthly, breakdownScope, allYears) {
+  const labels=monthly.map(m=>m.month), tc=themeColors();
+  Chart.defaults.color=tc.muted;Chart.defaults.font.family="'DM Sans',sans-serif";
+  Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};
+  const picked=m=>!activeMonths||activeMonths.has(m), shade=color=>labels.map(m=>picked(m)?color:color+'40');   // the chosen months stay solid, the rest fade
+  const options={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},   // a tap anywhere in a month's column counts
+    onHover:hoverPointer,
+    onClick:(evt,elements)=>{ if(!elements.length) return; const m=labels[elements[0].index]; activeMonths=activeMonths&&activeMonths.size===1&&activeMonths.has(m)?null:new Set([m]); refreshDashboard(); },
+    plugins:{legend:{position:'bottom',onClick:()=>{},labels:{boxWidth:10,boxHeight:10,padding:12,font:{size:11},color:tc.muted,generateLabels:c=>c.data.datasets.map((d,i)=>({text:d.label,fillStyle:d.legendColor,strokeStyle:d.legendColor,fontColor:tc.muted,datasetIndex:i}))}},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:11},color:tc.muted}},y:{grid:{color:tc.gridLine},ticks:{font:{size:11},color:tc.muted,maxTicksLimit:7,callback:fmtShort}}}};
+  const bar=(label,key,color)=>({label,data:monthly.map(m=>m[key]),backgroundColor:shade(color),legendColor:color,borderRadius:4,maxBarThickness:26});
+  charts.revExp=new Chart(document.getElementById('chart-rev-exp'),{type:'bar',data:{labels,datasets:[bar('Revenue','revenue',tc.teal),bar('Expenses','expenses',tc.red)]},options});
+  charts.net=new Chart(document.getElementById('chart-net'),{type:'line',data:{labels,datasets:[{label:'Net Profit',data:monthly.map(m=>m.net),borderColor:tc.amber,legendColor:tc.amber,backgroundColor:tc.amber+'20',borderWidth:2,fill:true,pointBackgroundColor:shade(tc.amber),pointBorderColor:tc.surface,pointBorderWidth:2,pointRadius:labels.map(m=>activeMonths&&picked(m)?7:5),tension:.25}]},options});
+  const years=activeYears==null?'All time':msSummarize(activeYears,'Year',allYears||[...activeYears]);
+  const period=activeMonths?`${msSummarize(activeMonths,'Month',labels)} ${years}`:years;
+  [['revenue','chart-rev-cat'],['expense','chart-exp-cat']].forEach(([type,id])=>{ document.getElementById(id+'-period').textContent=period; renderDonut(type,id,breakdownScope); });
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -8434,15 +8549,9 @@ async function renderRecentImports(){
   }).join('');
 }
 async function removeImportBatch(batchId){
-  const all=await dbGetAll(); const ids=all.filter(t=>t.importBatch===batchId).map(t=>t.id);
-  if(!ids.length) return;
-  if(!confirm(`Remove the ${ids.length.toLocaleString()} entries from this import? Entries you added another way stay.`)) return;
-  try{
-    await dbBulkDelete(ids);
-    scheduleSnapshot();
-    toast(`Removed ${ids.length.toLocaleString()} entries from that import`,'success');
-    renderRecentImports(); updateReviewCategoryBadge();
-  }catch(e){ toast('Could not remove that import: '+e.message,'error'); }
+  const rows=(await dbGetAll()).filter(t=>t.importBatch===batchId);
+  if(!rows.length) return;
+  showConfirm('Remove this import?', `This removes its ${rows.length.toLocaleString()} entries. Entries you added another way stay.`, ()=>deleteTxns(rows), 'Remove');
 }
 
 function finishCsvImport(rows){
@@ -9289,31 +9398,33 @@ function download(content,filename,type){const blob=content instanceof Blob?cont
 //  CONFIRM MODAL (generic)
 // ═══════════════════════════════════════════════════════════════════
 
-function showConfirm(title, msg, onConfirm) {
+function showConfirm(title, msg, onConfirm, okLabel='Confirm') {
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-msg').textContent   = msg;
-  document.getElementById('confirm-ok-btn').textContent = 'Confirm';
+  document.getElementById('confirm-ok-btn').textContent = okLabel;
   document.getElementById('confirm-ok-btn').onclick = () => { closeConfirm(); onConfirm(); };
   document.getElementById('confirm-modal').classList.add('open');
 }
 
+// Step one: ask. Step two: Undo stays on screen for 10 seconds.
 async function confirmDelete(id) {
-  // Optimistic delete with undo — Linear/Gmail pattern. No confirm dialog;
-  // the 6-second undo toast is the safety net.
+  const t = await dbGet(id);
+  if (!t) { toast('Transaction not found','error'); return; }
+  showConfirm('Delete this entry?', `${t.date} · ${t.category||'Uncategorized'} · ${fmt(t.amount)}${t.description?' · '+t.description.slice(0,80):''}`, () => deleteTxns([t]), 'Delete');
+}
+async function deleteTxns(txns) {
   try {
-    const txn = await dbGet(id);
-    if (!txn) { toast('Transaction not found','error'); return; }
-    await dbDelete(id);
-    scheduleSnapshot();
-    renderRecentEntries();
-    if (document.getElementById('transactions-view').classList.contains('active')) renderTxnTable();
-    if (document.getElementById('revenue-view').classList.contains('active')) renderRevTable();
-    if (document.getElementById('expenses-view').classList.contains('active')) renderExpTable();
-    if (document.getElementById('dashboard-view').classList.contains('active')) refreshDashboard();
-    offerUndo('Transaction deleted', [txn]);
-  } catch(e) {
-    toast('Could not delete: '+e.message,'error');
-  }
+    await dbBulkDelete(txns.map(t => t.id));
+    afterTxnChange();
+    offerUndo(`${txns.length.toLocaleString()} ${txns.length===1?'entry':'entries'} deleted`, txns);
+  } catch(e) { toast('Could not delete: '+e.message,'error'); }
+}
+function afterTxnChange() { scheduleSnapshot(); refreshActiveView(); updateReviewCategoryBadge(); }
+// Redraws whichever screen is open after a change here or on another device.
+function refreshActiveView() {
+  const draw = {'dashboard-view':refreshDashboard,'transactions-view':renderTxnTable,'revenue-view':renderRevTable,'expenses-view':renderExpTable,'monthly-view':renderMonthlyTable,
+    'review-categories-view':renderReviewCategoriesView,'add-view':renderRecentEntries,'upload-view':renderRecentImports}[(document.querySelector('.view.active')||{}).id];
+  if (draw) draw();
 }
 
 function closeConfirm(){document.getElementById('confirm-modal').classList.remove('open');}
@@ -9321,10 +9432,10 @@ function closeConfirm(){document.getElementById('confirm-modal').classList.remov
 async function confirmClearData(){
   showDoubleConfirm(
     'Clear ALL Data?',
-    'This will permanently delete all transactions and cannot be undone. Export a backup first!',
-    'Are you absolutely sure?',
-    'Type "DELETE" in the next step or click Confirm to erase all data permanently.',
-    async()=>{await dbClear();settings={bizName:'',fiscalYear:new Date().getFullYear(),currency:'$'};localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));document.getElementById('biz-sidebar').style.display='none';toast('All data cleared','info');showView('dashboard-view');}
+    'This deletes every transaction on this device and on every device that syncs with it. Export a backup first if you may need it.',
+    'Are you sure?',
+    'Last check: Cancel keeps everything. Confirm deletes all transactions, and Undo stays on screen for 10 seconds.',
+    async()=>{const all=await dbGetAll();await dbClear();settings={bizName:'',fiscalYear:new Date().getFullYear(),currency:'$'};localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));document.getElementById('biz-sidebar').style.display='none';scheduleSnapshot();showView('dashboard-view');offerUndo('All data cleared',all);}
   );
 }
 // Double-confirm for destructive wipe actions — two sequential confirmation prompts
@@ -10175,13 +10286,11 @@ async function confirmCloudRestore() {
       amount:      parseFloat(r[idx['amount']]) || 0,
       month:       r[idx['month']]        || '',
       year:        parseInt(r[idx['year']]) || ''
-    })).filter(t => t.amount > 0);
+    })).filter(t => t.amount !== 0);
 
     bar.style.width   = '65%';
     label.textContent = `Importing ${txns.length.toLocaleString()} transactions…`;
 
-    // Clear any existing local data and bulk-insert
-    await dbClear();
     await dbBulkPut(txns, (pct) => {
       bar.style.width = (65 + pct * 30) + '%';
     });
@@ -10331,8 +10440,14 @@ async function saveAndSignOut() {
     // Layer 2: local file backup if linked
     if (autoFileHandle) { try { await runFileBackupNow(); } catch(e) {} }
     // Layer 3: Google Sheets push if token available
-    if (gsheetsToken) { try { await gsheetsPushSilent(); } catch(e) {} }
-    toast('Data saved — signing out', 'success');
+    if (gsheetsToken && storeMode()!=='google') { try { await gsheetsPushSilent(); } catch(e) {} }
+    // Your data file (Google Drive or a chosen file)
+    let synced = true;
+    if (_dataDirty && ['google','file'].includes(storeMode())) {
+      while (_saving) await new Promise(r => setTimeout(r, 200));
+      synced = await saveNow('close');
+    }
+    toast(synced ? 'Data saved — signing out' : 'Signing out. Your latest changes will sync when you sign in here again', synced ? 'success' : 'info');
   } catch(e) {
     toast('Save completed (some layers may have failed)', 'info');
   }
@@ -10718,26 +10833,20 @@ function toast(msg,type='info',opts){
 // ── UNDO REGISTRY ──────────────────────────────────────────────────
 // Hold deleted transactions in memory; restore them via Undo before
 // the toast expires. After expiry, the delete is permanent.
-function offerUndo(label,deletedTxns,onConfirmed){
+function offerUndo(label,deletedTxns){
   toast(label,'info',{
-    duration:6000,
+    duration:10000,
     action:{
       label:'Undo',
       onClick:async()=>{
         try{
-          for(const t of deletedTxns){await dbPut(t);}
-          scheduleSnapshot();
-          renderRecentEntries();
-          if(document.getElementById('transactions-view').classList.contains('active'))renderTxnTable();
-          if(document.getElementById('revenue-view').classList.contains('active'))renderRevTable();
-          if(document.getElementById('expenses-view').classList.contains('active'))renderExpTable();
-          if(document.getElementById('dashboard-view').classList.contains('active'))refreshDashboard();
+          await dbBulkPut(deletedTxns);
+          afterTxnChange();
           toast(`✓ Restored ${deletedTxns.length} transaction${deletedTxns.length===1?'':'s'}`,'success');
         }catch(e){toast('Could not restore: '+e.message,'error');}
       }
     }
   });
-  if(onConfirmed)setTimeout(onConfirmed,6100);
 }
 
 // ═══════════════════════════════════════════════════════════════════
